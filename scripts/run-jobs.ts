@@ -7,7 +7,7 @@
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GITHUB_TOKEN (Actions provides it).
 // --dry-run reads through the public publishable key and GitHub, and writes nothing.
 //   ... write --repo=owner/name[,owner/name] (just these repos)
-//   ... write [--limit=20] [--min-stars=500] [--pushed-days=180] [--drafts] [--dry-run] [--out=dir]
+//   ... write [--limit=20] [--concurrency=3] [--min-stars=500] [--pushed-days=180] [--drafts] [--dry-run] [--out=dir]
 //       Local writer (decision #38): any LLM writes full pages for repos not on the site yet and
 //       stores them in Supabase. Needs LLM_MODEL (+ LLM_PROVIDER, LLM_API_KEY, LLM_BASE_URL).
 //       See docs/local-writer.md. Settings can live in a .env.jobs file (never committed).
@@ -110,6 +110,7 @@ const plan: Record<string, (() => Promise<JobSummary>)[]> = {
         pushedSince: new Date(ctx.now.getTime() - flag("pushed-days", 180) * 86_400_000).toISOString().slice(0, 10),
         readmeChars: Number(process.env.WRITER_README_CHARS) || undefined,
         drafts: flags.includes("--drafts"),
+        concurrency: flag("concurrency", Number(process.env.WRITER_CONCURRENCY) || 3),
         searchDelayMs: Math.ceil(60_000 / ctx.github.searchesPerMinute) + 100,
         onPreview: (guide) => {
           mkdirSync(outDir, { recursive: true });

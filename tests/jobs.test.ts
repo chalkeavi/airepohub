@@ -603,6 +603,51 @@ describe("local writer", () => {
     expect(searchCalls).toBe(2); // stopped searching once 2 pages were published
   });
 
+  it("writes several repos at once without passing the limit, searching one query at a time", async () => {
+    const store = new MemStore();
+    let inFlight = 0, maxInFlight = 0, searching = 0, maxSearching = 0, searchCalls = 0;
+    const slow: LlmClient = {
+      label: "slow",
+      async complete() {
+        maxInFlight = Math.max(maxInFlight, ++inFlight);
+        await new Promise((r) => setTimeout(r, 5));
+        inFlight--;
+        return JSON.stringify(page());
+      },
+    };
+    const gith = {
+      ...github([]),
+      async searchPage() {
+        maxSearching = Math.max(maxSearching, ++searching);
+        await new Promise((r) => setTimeout(r, 1));
+        searching--;
+        searchCalls++;
+        return { total: 2, items: [gh(200 + searchCalls * 2), gh(201 + searchCalls * 2)] };
+      },
+    };
+    const res = await runWriter({ store, github: gith, now: NOW }, { ...opts(slow), limit: 7, concurrency: 3 });
+    expect(res.processed).toBe(7);
+    expect(store.inserted).toHaveLength(7);
+    expect(new Set(store.inserted.map((r) => r.github_id)).size).toBe(7);
+    expect(new Set(store.inserted.map((r) => r.slug)).size).toBe(7);
+    expect(maxInFlight).toBe(3);
+    expect(maxSearching).toBe(1);
+
+    const store2 = new MemStore();
+    inFlight = maxInFlight = 0;
+    const res2 = await runWriter({ store: store2, github: github([gh(3), gh(4), gh(5), gh(6), gh(7)]), now: NOW }, { ...opts(slow), limit: 2, concurrency: 4 });
+    expect(res2.processed).toBe(2);
+    expect(maxInFlight).toBe(2); // never starts pages that couldn't be needed
+  });
+
+  it("lets the other repos finish, then stops, when GitHub's API limit runs out mid-run", async () => {
+    const store = new MemStore();
+    const gith = { ...github([gh(3), gh(4), gh(5)]), async getReadme(name: string) { if (name === "o/r4") throw new RateLimitError("core"); return { path: "README.md", text: README }; } };
+    const res = await runWriter({ store, github: gith, now: NOW }, { ...opts(model(page())), concurrency: 3 });
+    expect(res.status).toBe("partial");
+    expect(store.inserted.map((r) => r.github_id).sort()).toEqual([3, 5]);
+  });
+
   it("retries a model call when the connection drops, but not on other errors", async () => {
     let calls = 0;
     const flaky: LlmClient = { label: "flaky", async complete() { if (++calls < 3) throw new TypeError("terminated"); return "ok"; } };

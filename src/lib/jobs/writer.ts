@@ -272,6 +272,8 @@ export interface WriterOptions {
   onPreview?: (guide: GuideFile) => void;
   sleep?: (ms: number) => Promise<void>;
   searchDelayMs?: number;
+  /** Repos written at the same time (default 1). The model call is the slow part, so 3-4 is several times faster. */
+  concurrency?: number;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -379,6 +381,8 @@ export function runWriter(ctx: JobContext, opts: WriterOptions): Promise<JobSumm
   return runLogged(ctx, "write", async (details) => {
     const github = ctx.github;
     if (!github.getHeadSha || !github.getReadme) throw new Error("GitHub client can't read READMEs");
+    const getHeadSha = github.getHeadSha.bind(github);
+    const getReadme = github.getReadme.bind(github);
     const attempts = opts.attempts ?? 2;
     const known = await ctx.store.knownGithubIds();
     const queueIds = known.queue;
@@ -389,25 +393,20 @@ export function runWriter(ctx: JobContext, opts: WriterOptions): Promise<JobSumm
     const published: { full_name: string; slug: string; summary: string }[] = [];
     const skipped: { full_name: string; reason: string }[] = [];
     const errors: { full_name: string; error: string }[] = [];
-    let llmErrorsInARow = 0;
+    let llmErrorsInARow = 0; // shared by all workers
     const limit = opts.repos?.length ? opts.repos.length : opts.limit;
     const maxTries = limit * 2; // stop after this many repos even if fewer passed the checks
     Object.assign(details, { model: opts.llm.label, published_list: published, skipped, errors });
 
-    ctx.log?.(`writing up to ${limit} pages with ${opts.llm.label}`);
-    let n = 0;
-    for await (const g of candidateStream(ctx, opts, details, known)) {
-      if (published.length >= limit || n >= maxTries) break;
-      n++;
-      details.candidates = n;
-      if (llmErrorsInARow >= 3) {
-        details.stopped = "3 model errors in a row; is the model server running?";
-        ctx.log?.(`stopping: ${details.stopped}`);
-        break;
-      }
+    const concurrency = Math.max(1, Math.floor(opts.concurrency ?? 1));
+    ctx.log?.(`writing up to ${limit} pages with ${opts.llm.label}${concurrency > 1 ? `, ${concurrency} at a time` : ""}`);
+
+    /** One repo, start to finish. Runs alongside up to `concurrency - 1` others. */
+    const handle = async (g: GithubRepo, n: number) => {
+      const say = (m: string) => ctx.log?.(`[${n}] ${m.trimStart()}`);
       const remember = async (reason: string) => {
         skipped.push({ full_name: g.full_name, reason });
-        ctx.log?.(`skip ${g.full_name}: ${reason}`);
+        say(`skip ${g.full_name}: ${reason}`);
         if (!ctx.dryRun) {
           await ctx.store.ignoreInQueue(
             [{ github_id: g.id, full_name: g.full_name, github_url: g.html_url, payload: { ...toRepoUpdate(g, now), github_id: g.id, created_at_github: g.created_at }, notes: `writer: ${reason}` }],
@@ -415,25 +414,25 @@ export function runWriter(ctx: JobContext, opts: WriterOptions): Promise<JobSumm
           );
         }
       };
-      ctx.log?.(`[${n}] ${g.full_name}: reading README and writing the page (${published.length}/${limit} published so far)…`);
+      say(`${g.full_name}: reading README and writing the page (${published.length}/${limit} published so far)…`);
       let sha: string | null = null;
       let readme: { path: string; text: string } | null = null;
       try {
-        sha = await github.getHeadSha(g.full_name, g.default_branch);
-        readme = sha ? await github.getReadme(g.full_name, sha) : null;
+        sha = await getHeadSha(g.full_name, g.default_branch);
+        readme = sha ? await getReadme(g.full_name, sha) : null;
       } catch (e) {
-        if (e instanceof RateLimitError) throw e; // stop the run (logged as partial); nothing half-written
+        if (e instanceof RateLimitError) throw e; // stops the run (logged as partial) once the other repos finish; nothing half-written
         errors.push({ full_name: g.full_name, error: e instanceof Error ? e.message : String(e) }); // retried next run
-        continue;
+        return;
       }
       if (!sha || !readme) {
         await remember("no README");
-        continue;
+        return;
       }
       const cleaned = cleanReadme(readme.text, opts.readmeChars ?? 30_000);
       if (cleaned.length < 500) {
         await remember("README too short to write an honest page");
-        continue;
+        return;
       }
       const source: SummaryInput = { key: String(g.id), fullName: g.full_name, description: g.description ?? "", topics: g.topics ?? [], language: g.language };
       const prompt = writerPrompt(g, cleaned);
@@ -445,7 +444,7 @@ export function runWriter(ctx: JobContext, opts: WriterOptions): Promise<JobSumm
           const ask = problems.length
             ? `${prompt}\n\nYour previous answer was rejected for these problems. Write the whole JSON again and fix every one:\n- ${problems.join("\n- ")}`
             : prompt;
-          const parsed = parseModelJson(await completeWithRetry(opts.llm, ask, opts.sleep ?? wait, ctx.log));
+          const parsed = parseModelJson(await completeWithRetry(opts.llm, ask, opts.sleep ?? wait, say));
           llmErrorsInARow = 0;
           if (!parsed) {
             problems = ["the reply was not a JSON object"];
@@ -463,16 +462,16 @@ export function runWriter(ctx: JobContext, opts: WriterOptions): Promise<JobSumm
       } catch (e) {
         llmErrorsInARow++;
         errors.push({ full_name: g.full_name, error: e instanceof Error ? e.message : String(e) }); // not remembered: retried next run
-        ctx.log?.(`error ${g.full_name}: ${errors[errors.length - 1].error}`);
-        continue;
+        say(`error ${g.full_name}: ${errors[errors.length - 1].error}`);
+        return;
       }
       if (modelSkip) {
         await remember(`model skipped it: ${modelSkip}`);
-        continue;
+        return;
       }
       if (!guide) {
         await remember(`failed checks: ${problems.join("; ")}`);
-        continue;
+        return;
       }
 
       const slug = uniqueSlug(g, taken);
@@ -492,9 +491,42 @@ export function runWriter(ctx: JobContext, opts: WriterOptions): Promise<JobSumm
         if (queueIds.has(g.id)) await ctx.store.markQueueApproved([g.id]);
       }
       published.push({ full_name: g.full_name, slug, summary: guide.summary! });
-      ctx.log?.(`${ctx.dryRun ? "wrote (dry run)" : opts.drafts ? "saved draft" : "published"} ${g.full_name} → /repo/${slug}`);
-      if (published.length >= limit) break; // don't start another GitHub search
+      say(`${ctx.dryRun ? "wrote (dry run)" : opts.drafts ? "saved draft" : "published"} ${g.full_name} → /repo/${slug}`);
+    };
+
+    // Worker pool (owner request 2026-11-28: one repo at a time took ~2 min each). Only this loop
+    // pulls from the candidate stream, so GitHub search stays one query at a time with its waits.
+    // A new repo starts only when a slot is free and the pages in flight could still be needed,
+    // so --limit is never overshot.
+    const stream = candidateStream(ctx, opts, details, known);
+    const running = new Set<Promise<void>>();
+    let fatal: unknown = null;
+    let n = 0;
+    try {
+      for (;;) {
+        while (running.size && (running.size >= concurrency || published.length + running.size >= limit)) await Promise.race(running);
+        if (fatal || published.length >= limit || n >= maxTries) break;
+        if (llmErrorsInARow >= 3) {
+          details.stopped = "3 model errors in a row; is the model server running?";
+          ctx.log?.(`stopping: ${details.stopped}`);
+          break;
+        }
+        const next = await stream.next();
+        if (next.done) break;
+        n++;
+        details.candidates = n;
+        const task: Promise<void> = handle(next.value, n)
+          .catch((e) => {
+            fatal ??= e;
+          })
+          .finally(() => running.delete(task));
+        running.add(task);
+      }
+    } finally {
+      await Promise.all(running);
+      await stream.return(undefined);
     }
+    if (fatal) throw fatal;
     details.processed = published.length;
     details.status_written = ctx.dryRun ? "none (dry run)" : opts.drafts ? "draft" : "published";
     return { processed: published.length, failed: errors.length };
