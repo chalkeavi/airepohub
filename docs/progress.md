@@ -49,6 +49,9 @@
 - 2026-11-28: Fixed Worker crash (Cloudflare 1101) on any request carrying a Cookie header: @opennextjs/aws 4.2.0
   default-imports `cookie`, which resolved to 1.x (no default export). Pinned OpenNext's cookie to 0.7.2 in
   pnpm-workspace.yaml; regression test tests/worker-cookie.test.ts. Exposed when Bot Fight Mode set `__cf_bm`.
+- 2026-11-28: Writer writes several repos at once (decision #42, `WRITER_CONCURRENCY` / `--concurrency`, default 3):
+  owner's 300-page run did 163 in 6+ hours one at a time. Search stays one query at a time; limit never overshot.
+  Unit-tested with fake GitHub and model (parallelism, limit, single search, rate-limit stop). Not yet timed on a real model.
 
 ## Not done / known gaps
 - Weekly board and Trending appear ~7 days after the first real job run; monthly after ~30 days.

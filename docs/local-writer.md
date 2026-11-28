@@ -23,7 +23,10 @@ Decision #38.
    what was published and what was skipped and why.
 
 Search and writing are interleaved: each repo is written and published as soon as the search finds it, so
-pages go live from the first minute and GitHub calls are spread out. Stops after `--limit` published pages,
+pages go live from the first minute and GitHub calls are spread out. Several repos are written at the same time
+(`WRITER_CONCURRENCY`, default 3): the model call is the slow part (about 2 minutes a page), so 3 at a time
+is roughly 3 times faster. GitHub search still runs one query at a time with its speed-limit waits, and
+log lines start with `[n]`, the repo's number in the run, so lines from different repos can be told apart. Stops after `--limit` published pages,
 after trying twice that many repos, or after 3 model errors in a row (server not running).
 
 ## Setup (once)
@@ -41,6 +44,7 @@ after trying twice that many repos, or after 3 model errors in a row (server not
 | `LLM_BASE_URL` | for `openai` | Ollama `http://localhost:11434/v1`, LM Studio `http://localhost:1234/v1`; default OpenAI |
 | `LLM_MAX_TOKENS` | no | Answer size limit (default 16000; thinking models count their reasoning against it) |
 | `WRITER_LIMIT` | no | Pages to publish per run (default 20) |
+| `WRITER_CONCURRENCY` | no | Repos written at the same time (default 3). Cloud models (Claude, OpenAI, OpenRouter): 3 to 5. A local model on one computer: 1, unless the server runs requests in parallel (Ollama `OLLAMA_NUM_PARALLEL`) |
 | `WRITER_MIN_STARS` | no | Minimum stars (default 500) |
 | `WRITER_README_CHARS` | no | README characters sent to the model (default 30000, about 8k tokens) |
 
@@ -56,7 +60,7 @@ pnpm writer                       # publish up to WRITER_LIMIT new pages
 pnpm writer --limit=5 --drafts    # save as drafts (not visible) instead of publishing
 pnpm writer --repo=owner/name,owner2/name2   # just these repos (no search, no star minimum)
 ```
-Flags: `--repo=owner/name` (comma-separated or repeated; GitHub URLs work too), `--limit=N`, `--min-stars=N`, `--pushed-days=N`, `--drafts`, `--dry-run`, `--out=dir`.
+Flags: `--repo=owner/name` (comma-separated or repeated; GitHub URLs work too), `--limit=N`, `--concurrency=N`, `--min-stars=N`, `--pushed-days=N`, `--drafts`, `--dry-run`, `--out=dir`.
 
 ## Run daily at a fixed time
 The computer has to be on at that time.
