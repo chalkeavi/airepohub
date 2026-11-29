@@ -53,6 +53,9 @@
   owner's 300-page run did 163 in 6+ hours one at a time. Search stays one query at a time; limit never overshot.
   Unit-tested with fake GitHub and model (parallelism, limit, single search, rate-limit stop). Not yet timed on a real model.
 
+- 2026-11-29: Outage fix (decision #43): prerendered pages returned Cloudflare 1101 after 24h without a deploy. Cache
+  expire raised to 30 days. Root cause inside OpenNext (why an expired entry hangs) not fixed; watch that pages refresh.
+
 ## Not done / known gaps
 - Weekly board and Trending appear ~7 days after the first real job run; monthly after ~30 days.
 - Rank movement (`previous_rank`) is stored but not shown in the leaderboard UI yet.
