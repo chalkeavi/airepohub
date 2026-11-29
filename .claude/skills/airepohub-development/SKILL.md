@@ -22,7 +22,8 @@ description: Workflow, code-quality rules and memory-update process for developi
 - Server Components by default; `"use client"` only for interaction (copy, tabs, theme, search box).
 - Content honesty: no invented stats, commands, outputs or growth. Missing data → empty state.
   Install guides need `verification_status` and a `source_url` (+ commit SHA when known).
-- Next.js 16 with Cache Components: data functions use `'use cache'` + `cacheLife`; dynamic
+- Next.js 16 with classic ISR (Cache Components OFF, decision #44: it hangs on Cloudflare Workers): data
+  functions use the `cached()` helper (unstable_cache) in `src/lib/data/`, never `'use cache'`; dynamic
   routes need `generateStaticParams`; `params` is a Promise. Check `node_modules/next/dist/docs/`.
 
 ## Quality gate (run before saying "done")

@@ -51,8 +51,8 @@ measure this in Milestone 6 before launch rather than assume the free tier is en
   `/about`, `/repo/openseo/opengraph-image` return 200 with real content.
 - Not verifiable in the sandbox (workerd has no network): `/search`, the 404/301 proxy, request-time Supabase reads.
   Check these on the workers.dev URL after the first deploy.
-- Build warnings to watch: Node middleware (`src/proxy.ts`) is experimental on Cloudflare; Cache Components are
-  not fully supported by OpenNext yet.
+- Build warnings to watch: Node middleware (`src/proxy.ts`) is experimental on Cloudflare; Cache Components must stay
+  off (decision #44): with it on, pages hung on Workers when re-rendered (outage 2026-11-29).
 
 ## Workers Builds settings (Cloudflare dashboard)
 | Setting | Value |

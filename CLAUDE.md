@@ -16,7 +16,7 @@ install guide, first tutorial, costs, troubleshooting, alternatives). Monetized 
 4. Source code is the source of truth for implementation details. Inspect before changing.
 
 ## Stack (verified versions in docs/architecture.md)
-Next.js 16 App Router (Cache Components on) · React 19 · TypeScript strict · Tailwind CSS v4 ·
+Next.js 16 App Router (Cache Components OFF: classic ISR, decision #44) · React 19 · TypeScript strict · Tailwind CSS v4 ·
 shadcn/ui conventions (`components.json`, `src/components/ui`) · Lucide icons ·
 Supabase Postgres + Auth (from Milestone 2) · GitHub REST API · GitHub Actions (scheduled jobs) ·
 Cloudflare Workers via `@opennextjs/cloudflare` (Milestone 6).
