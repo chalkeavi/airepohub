@@ -1,5 +1,6 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { connection } from "next/server";
 import { rankRepositories } from "@/lib/ranking";
 import type {
@@ -38,6 +39,18 @@ import {
 /** Capture time of the sample data (fallback when no stats timestamp exists). Use getDataAsOf() in pages. */
 export const DATA_AS_OF = "2026-11-24T23:43:00Z";
 
+/**
+ * Cached data (decision #44). Cache Components ("use cache") is off: its runtime rendering hangs
+ * on Cloudflare Workers, so pages never refreshed and crashed once their cache expired (outage
+ * 2026-11-29). Results are kept in the incremental cache (R2 on Cloudflare) for `life` seconds and
+ * refreshed in the background after that; React's cache() shares one result within a request.
+ */
+const LIFE = { catalogCount: 600, hours: 3600, days: 86400 } as const;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function cached<F extends (...args: any[]) => Promise<unknown>>(key: string, life: keyof typeof LIFE, fn: F): F {
+  return cache(unstable_cache(fn, ["data", key], { revalidate: LIFE[life] })) as unknown as F;
+}
+
 const SAMPLE_CONTENT: Record<string, RepositoryContent> = { openseo: openseoContent };
 
 /** Sample backend only: the 24 sample repos, small enough to filter in memory. */
@@ -52,22 +65,15 @@ async function contentFor(slug: string): Promise<RepositoryContent | null> {
   return SAMPLE_CONTENT[slug] ?? null;
 }
 
-export async function getCategories(): Promise<Category[]> {
-  "use cache";
-  cacheLife("days");
-  cacheTag("categories");
+export const getCategories = cached("getCategories", "days", async function getCategories(): Promise<Category[]> {
   return supabaseConfigured() ? fetchCategories() : sampleCategories;
-}
+});
 
-export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  "use cache";
-  cacheLife("days");
+export const getCategoryBySlug = cached("getCategoryBySlug", "days", async function getCategoryBySlug(slug: string): Promise<Category | null> {
   return (await getCategories()).find((c) => c.slug === slug) ?? null;
-}
+});
 
-export async function getCategoryCounts(): Promise<Record<string, number>> {
-  "use cache";
-  cacheLife("hours");
+export const getCategoryCounts = cached("getCategoryCounts", "hours", async function getCategoryCounts(): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   if (supabaseConfigured()) {
     const cats = await getCategories();
@@ -77,15 +83,12 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   }
   for (const r of published()) for (const c of r.categorySlugs) counts[c] = (counts[c] ?? 0) + 1;
   return counts;
-}
+});
 
 /** Number of published repositories on the site. */
-export async function getPublishedCount(): Promise<number> {
-  "use cache";
-  cacheLife("catalogCount");
-  cacheTag("catalog");
+export const getPublishedCount = cached("getPublishedCount", "catalogCount", async function getPublishedCount(): Promise<number> {
   return supabaseConfigured() ? fetchPublishedCount() : published().length;
-}
+});
 
 /**
  * Uncached count for the homepage stat (owner: show the real number on every visit), served by
@@ -97,14 +100,11 @@ export async function getPublishedCountLive(): Promise<number> {
 }
 
 /** The most-starred repos in a category (`limit` of them) and how many the category has in total. */
-export async function getRepositoriesByCategory(slug: string, limit = 60): Promise<{ total: number; repositories: Repository[] }> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(`category:${slug}`);
+export const getRepositoriesByCategory = cached("getRepositoriesByCategory", "hours", async function getRepositoriesByCategory(slug: string, limit = 60): Promise<{ total: number; repositories: Repository[] }> {
   if (supabaseConfigured()) return fetchRepos({ category: slug, limit, count: true });
   const all = published().filter((r) => r.categorySlugs.includes(slug)).sort(byStars);
   return { total: all.length, repositories: all.slice(0, limit) };
-}
+});
 
 /** Repos by slug, keeping only published ones. */
 async function reposBySlugs(slugs: string[]): Promise<Map<string, Repository>> {
@@ -120,12 +120,9 @@ async function reposBySlugs(slugs: string[]): Promise<Map<string, Repository>> {
  * Weekly/monthly exist only once there is enough star history; until then they are empty with a
  * reason instead of inventing growth. The sample backend has no history, so it only has all-time.
  */
-export async function getLeaderboards(categorySlug: string | null = null): Promise<Leaderboard[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("rankings");
+export const getLeaderboards = cached("getLeaderboards", "hours", async function getLeaderboards(categorySlug: string | null = null): Promise<Leaderboard[]> {
   return Promise.all((["weekly", "monthly", "all_time"] as RankingPeriod[]).map((p) => board(p, categorySlug)));
-}
+});
 
 const NO_HISTORY: Record<RankingPeriod, string> = {
   weekly:
@@ -174,10 +171,7 @@ async function board(period: RankingPeriod, categorySlug: string | null): Promis
 }
 
 /** Fastest-growing repos over the last 7 days (latest weekly snapshot). Empty until history exists. */
-export async function getTrendingRepositories(limit = 6): Promise<Repository[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("rankings");
+export const getTrendingRepositories = cached("getTrendingRepositories", "hours", async function getTrendingRepositories(limit = 6): Promise<Repository[]> {
   if (!supabaseConfigured()) return [];
   const snap = await fetchRanking("weekly", null, 100);
   const top = snap.rows
@@ -189,78 +183,59 @@ export async function getTrendingRepositories(limit = 6): Promise<Repository[]> 
     .filter((r) => bySlug.has(r.slug))
     .slice(0, limit)
     .map((r) => bySlug.get(r.slug)!);
-}
+});
 
 /** When the stats shown were last fetched from GitHub (latest stats_checked_at). */
-export async function getDataAsOf(): Promise<string> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("catalog");
+export const getDataAsOf = cached("getDataAsOf", "hours", async function getDataAsOf(): Promise<string> {
   if (supabaseConfigured()) return (await fetchLatestStatsCheck()) ?? DATA_AS_OF;
   const dates = published().map((r) => r.statsCheckedAt).filter((d): d is string => !!d).sort();
   return dates.at(-1) ?? DATA_AS_OF;
-}
+});
 
-export async function getRecentlyAdded(limit = 6): Promise<Repository[]> {
-  "use cache";
-  cacheLife("catalogCount");
+export const getRecentlyAdded = cached("getRecentlyAdded", "catalogCount", async function getRecentlyAdded(limit = 6): Promise<Repository[]> {
   if (supabaseConfigured()) return (await fetchRepos({ order: "recent", limit })).repositories;
   return published()
     .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || (b.createdAtGithub ?? "").localeCompare(a.createdAtGithub ?? ""))
     .slice(0, limit);
-}
+});
 
-export async function getFeaturedRepository(): Promise<{ repository: Repository; content: RepositoryContent | null } | null> {
-  "use cache";
-  cacheLife("hours");
+export const getFeaturedRepository = cached("getFeaturedRepository", "hours", async function getFeaturedRepository(): Promise<{ repository: Repository; content: RepositoryContent | null } | null> {
   const repo = supabaseConfigured()
     ? (await fetchRepos({ featured: true, limit: 1 })).repositories[0]
     : published().find((r) => r.featured);
   if (!repo) return null;
   return { repository: repo, content: await contentFor(repo.slug) };
-}
+});
 
-export async function getBeginnerFriendly(limit = 4): Promise<Repository[]> {
-  "use cache";
-  cacheLife("hours");
+export const getBeginnerFriendly = cached("getBeginnerFriendly", "hours", async function getBeginnerFriendly(limit = 4): Promise<Repository[]> {
   if (supabaseConfigured()) return (await fetchRepos({ difficulty: "beginner", limit })).repositories;
   return published()
     .filter((r) => r.difficulty === "beginner")
     .sort(byStars)
     .slice(0, limit);
-}
+});
 
 /**
  * Slugs to prerender at build time: the most-starred repos. Every other published repo page is
  * rendered on its first visit and then cached (building thousands of pages per deploy is too slow).
  */
-export async function getPrerenderSlugs(limit = 100): Promise<string[]> {
-  "use cache";
-  cacheLife("hours");
+export const getPrerenderSlugs = cached("getPrerenderSlugs", "hours", async function getPrerenderSlugs(limit = 100): Promise<string[]> {
   const repos = supabaseConfigured() ? (await fetchRepos({ limit, columns: "slug" })).repositories : published().sort(byStars).slice(0, limit);
   return repos.map((r) => r.slug);
-}
+});
 
-export async function getRepositoryBySlug(slug: string): Promise<Repository | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(`repo:${slug}`);
+export const getRepositoryBySlug = cached("getRepositoryBySlug", "hours", async function getRepositoryBySlug(slug: string): Promise<Repository | null> {
   if (supabaseConfigured()) return fetchRepoBySlug(slug);
   return published().find((r) => r.slug === slug) ?? null;
-}
+});
 
-export async function getRepositoryContent(slug: string): Promise<RepositoryContent | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(`repo:${slug}`);
+export const getRepositoryContent = cached("getRepositoryContent", "hours", async function getRepositoryContent(slug: string): Promise<RepositoryContent | null> {
   if (supabaseConfigured()) return fetchContent(slug); // published-only filter is in the query
   return published().some((r) => r.slug === slug) ? (SAMPLE_CONTENT[slug] ?? null) : null;
-}
+});
 
 /** Same category first, then same language, then same kind; by stars. */
-export async function getRelatedRepositories(slug: string, limit = 4): Promise<Repository[]> {
-  "use cache";
-  cacheLife("hours");
+export const getRelatedRepositories = cached("getRelatedRepositories", "hours", async function getRelatedRepositories(slug: string, limit = 4): Promise<Repository[]> {
   const repo = await getRepositoryBySlug(slug);
   if (!repo) return [];
   const score = (r: Repository) =>
@@ -284,7 +259,7 @@ export async function getRelatedRepositories(slug: string, limit = 4): Promise<R
     .sort((a, b) => b.s - a.s || b.r.stars - a.r.stars)
     .slice(0, limit)
     .map((x) => x.r);
-}
+});
 
 export interface SearchParams {
   q?: string;
@@ -368,23 +343,19 @@ export async function searchRepositories(params: SearchParams, pageSize = 12) {
  * Names + slugs for the instant suggestion dropdown, embedded in every page: only the most-starred
  * repos, so the page stays small. The search page itself covers the full catalog.
  */
-export async function getSearchSuggestions(limit = 150): Promise<{ slug: string; name: string; owner: string; summary: string }[]> {
-  "use cache";
-  cacheLife("hours");
+export const getSearchSuggestions = cached("getSearchSuggestions", "hours", async function getSearchSuggestions(limit = 150): Promise<{ slug: string; name: string; owner: string; summary: string }[]> {
   const repos = supabaseConfigured()
     ? (await fetchRepos({ limit, columns: "slug, name, owner, summary, description, stars" })).repositories
     : published().sort(byStars).slice(0, limit);
   return repos.map((r) => ({ slug: r.slug, name: r.name, owner: r.owner, summary: r.summary ?? r.description ?? "" }));
-}
+});
 
 /**
  * Live suggestions for what the visitor is typing, across the whole catalog (the embedded list
  * above only holds the most-starred repos). Name matches first, then summary/description/topic
  * matches, by stars. Cached per query, so repeated keystrokes don't hit the database.
  */
-export async function suggestRepositories(query: string, limit = 6): Promise<{ slug: string; name: string; owner: string; summary: string }[]> {
-  "use cache";
-  cacheLife("hours");
+export const suggestRepositories = cached("suggestRepositories", "hours", async function suggestRepositories(query: string, limit = 6): Promise<{ slug: string; name: string; owner: string; summary: string }[]> {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
   const columns = "slug, name, owner, summary, description, stars";
@@ -400,12 +371,10 @@ export async function suggestRepositories(query: string, limit = 6): Promise<{ s
     repos = (await searchRepositories({ q }, limit)).results;
   }
   return repos.slice(0, limit).map((r) => ({ slug: r.slug, name: r.name, owner: r.owner, summary: r.summary ?? r.description ?? "" }));
-}
+});
 
 /** The most common languages (alphabetical), for the search filter. */
-export async function getLanguages(limit = 14): Promise<string[]> {
-  "use cache";
-  cacheLife("days");
+export const getLanguages = cached("getLanguages", "days", async function getLanguages(limit = 14): Promise<string[]> {
   const counts = new Map<string, number>();
   if (supabaseConfigured()) for (const [l, n] of await fetchLanguageCounts()) counts.set(l, n);
   else for (const r of published()) if (r.primaryLanguage) counts.set(r.primaryLanguage, (counts.get(r.primaryLanguage) ?? 0) + 1);
@@ -414,24 +383,19 @@ export async function getLanguages(limit = 14): Promise<string[]> {
     .slice(0, limit)
     .map(([l]) => l)
     .sort();
-}
+});
 
 /** Editor overrides for a repo's title/description/noindex (seo_metadata). Null when none. */
-export async function getRepositorySeo(slug: string): Promise<SeoOverride | null> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(`repo:${slug}`);
+export const getRepositorySeo = cached("getRepositorySeo", "hours", async function getRepositorySeo(slug: string): Promise<SeoOverride | null> {
   if (!supabaseConfigured()) return null;
   return fetchSeoOverride(slug);
-}
+});
 
 /**
  * Published, indexable repos for the sitemap, with the last time their page data changed.
  * Pages marked noindex (basic pages without a reviewed guide) are left out.
  */
-export async function getSitemapRepositories(): Promise<{ slug: string; lastModified: string | null }[]> {
-  "use cache";
-  cacheLife("hours");
+export const getSitemapRepositories = cached("getSitemapRepositories", "hours", async function getSitemapRepositories(): Promise<{ slug: string; lastModified: string | null }[]> {
   if (supabaseConfigured()) {
     return (await fetchSitemapRows()).filter((r) => !r.noindex).map(({ slug, lastModified }) => ({ slug, lastModified }));
   }
@@ -439,5 +403,5 @@ export async function getSitemapRepositories(): Promise<{ slug: string; lastModi
     const dates = [r.publishedAt, r.statsCheckedAt].filter((d): d is string => !!d).sort();
     return { slug: r.slug, lastModified: dates.at(-1) ?? null };
   });
-}
+});
 export type { SeoOverride };

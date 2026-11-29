@@ -3,7 +3,7 @@
 ## Verified platform versions (checked 2026-11-24 via npm registry)
 | Piece | Version | Note |
 |---|---|---|
-| next | 16.4.6 | App Router, `cacheComponents: true` (default in this template) |
+| next | 16.4.6 | App Router, classic ISR (`cacheComponents` off since 2026-11-29, decision #44) |
 | react / react-dom | 19.3.0 | |
 | tailwindcss | 4.3.3 | CSS-first config in `src/app/globals.css` |
 | @opennextjs/cloudflare | 1.20.18 | peer range `next >=15.5.29 <16 \|\| >=16.4.5` → 16.4.6 is supported; needs `wrangler ^4.148` |
@@ -34,8 +34,11 @@ limit is exceeded, the fallback is Workers Paid ($5/month) — documented in `de
 ```
 
 ## Rendering and caching
-- Public pages are Server Components. Data functions in `src/lib/data/` use `'use cache'` with
-  `cacheLife` (rankings/home: hours; repo pages: hours, revalidated by tag on publish).
+- Public pages are Server Components with classic ISR (decision #44): `revalidate = 3600` in the root
+  layout, 600 on the homepage. Pages never expire; after `revalidate` the saved page is served and
+  re-rendered in the background (OpenNext memory queue + `WORKER_SELF_REFERENCE`). Data functions in
+  `src/lib/data/` are wrapped in `unstable_cache` (`cached()` helper: 10 min / 1 h / 1 day) plus React
+  `cache()`. Cache Components (`'use cache'`) is off: its runtime rendering hangs on Workers.
 - `/categories/[slug]` prerenders every category; `/repo/[slug]` (and its share image) prerenders only
   the 100 most-starred repos (`getPrerenderSlugs`). Every other published repo renders on its first
   visit and is then cached (ISR-like), so deploys stay fast with thousands of repos (decision #31). Publishing calls `revalidateTag('repo:<slug>')`.
@@ -97,7 +100,7 @@ Each job writes one `automation_runs` row (status, counts, API calls, details). 
 as `partial` and keeps what was fetched; `failed` fails the workflow so GitHub emails the owner.
 `pnpm jobs <job> --dry-run` reads only and writes nothing.
 
-Site freshness: pages cache data for up to an hour (`cacheLife("hours")`), so new numbers appear within
+Site freshness: pages cache data for up to an hour (ISR, decision #44), so new numbers appear within
 about an hour of the job. The "Stats as of" date comes from the latest `stats_checked_at`.
 
 ## Security

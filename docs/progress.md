@@ -55,6 +55,8 @@
 
 - 2026-11-29: Outage fix (decision #43): prerendered pages returned Cloudflare 1101 after 24h without a deploy. Cache
   expire raised to 30 days. Root cause inside OpenNext (why an expired entry hangs) not fixed; watch that pages refresh.
+- 2026-11-29: Real fix (decision #44): Cache Components off, classic ISR. Pages refresh in the background without deploys
+  (checked in a local Worker against the live DB with 60s timings: STALE → refreshed → HIT on home, about, repo pages).
 
 ## Not done / known gaps
 - Weekly board and Trending appear ~7 days after the first real job run; monthly after ~30 days.

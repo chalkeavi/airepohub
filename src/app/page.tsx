@@ -28,6 +28,9 @@ import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
+/** Homepage refreshes every 10 minutes so writer runs show up quickly. */
+export const revalidate = 600;
+
 const POPULAR = ["local-llms", "ai-agents", "coding-assistants", "image-generation", "rag-knowledge"];
 
 export default async function HomePage() {
