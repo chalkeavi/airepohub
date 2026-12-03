@@ -1,0 +1,65 @@
+{
+  "summary": "Browser 3D engine that draws Gaussian splats as brush marks, with a command line and an MCP server for LLM clients.",
+  "type": "3D engine (JavaScript)",
+  "whatItDoes": "Sillage 3D renders real 3D scenes in the browser where every Gaussian splat is drawn as a brush mark, so scenes look painted and stay painted as the camera moves. You describe scenes as JSON documents and draw them from a web page, Node, the command line or an LLM client through MCP.",
+  "problem": "Mesh engines with toon shading or a painterly filter over the frame keep hard silhouettes, and their strokes slide or flicker as the view changes. Sillage makes the brush marks the geometry itself, so they hold still as you orbit.",
+  "whoFor": ["Game and level designers who want stylised, painted scenes", "Artists making painted dioramas, backdrops and props", "Developers who want an LLM to build and check 3D scenes through MCP tools"],
+  "whyChoose": "It does one thing that mesh engines do poorly: scenes that look painted and stay painted when the camera moves. The same eight tools run from the command line and the MCP server, and every error comes with a code and a hint.",
+  "requirements": ["Node 22.12 or newer", "Google Chrome for drawing from the command line (run headless)", "A browser with WebGL2 and a GPU"],
+  "overview": [
+    "Sillage 3D is a specialised WebGL2 engine. Each brush mark is a small 3D Gaussian with its own place, direction and size in the world, so marks overlap, break an edge and stay put as you move through the scene. It supports paint, gaussian and gouache marks, oil and watercolour variants, bounce light, depth of field and ambient occlusion.",
+    "A scene is a JSON file built from simple forms such as ellipsoids, planes, boxes, tubes and blobs, plus hand-placed splats and trained .splat files. A list of colours from dark to light is shaded by how each mark faces the light, which gives the painted look. The alpha ships 31 built-in scenes, from landscapes to a reef and a physics lab.",
+    "You can use it from a page through a JavaScript API, from Node with a headless session, from the command line, or from an LLM client as an MCP server. The Prompting Sillage guide explains how to brief a model to design levels, characters, environments and props."
+  ],
+  "features": [
+    {"title": "Brush-mark splats", "body": "Draws every Gaussian splat as a paint, gaussian or gouache mark, with oil and watercolour variants."},
+    {"title": "Scene documents", "body": "Builds scenes from JSON using ten forms, including hand-placed splats and trained .splat files."},
+    {"title": "MCP server for LLMs", "body": "Lets an LLM client such as Claude Code load, check and render scenes with the same tools as the command line."},
+    {"title": "Command line", "body": "Lists built-in scenes, writes starter scenes, inspects them without a browser and renders PNGs."},
+    {"title": "JavaScript and Node APIs", "body": "Draws in a page canvas or in headless Chrome from Node, with orbit, style changes and image capture."},
+    {"title": "Built-in scenes", "body": "Comes with 31 scenes, including landscapes, terrain from survey data, a reef, a physics lab and a playable character."}
+  ],
+  "strengths": ["Painted look that holds steady as the camera moves", "Scenes are plain JSON that can be checked in milliseconds without a browser", "Built to be driven by LLM agents as well as people", "Stable error codes with hints"],
+  "limitations": ["Alpha: names, options and the scene format may change between releases", "Drawing needs a browser with a GPU; the command line uses installed Google Chrome", "Scene documents use a small set of forms, so organic subjects are approximations", "Built-in scenes cannot be exported to .splat", "Not for photorealism, rigged characters or hard, clean edges and lettering", "Commercial use is not covered by the licence"],
+  "useCases": [
+    {"title": "Stylised game levels", "body": "Build painted levels, dioramas and backdrops from simple volumes."},
+    {"title": "Agent-made scenes", "body": "Add Sillage to an LLM client as an MCP server and have the model write, check and render scenes from a brief."},
+    {"title": "Painted atmosphere", "body": "Create mist, smoke, fire or dusk scenes that read as paintings in real 3D."}
+  ],
+  "prerequisites": ["Node 22.12 or newer", "Google Chrome installed (for command-line rendering)", "Git"],
+  "supportedOs": ["Web"],
+  "install": [
+    {"os": "all", "label": "Install from source", "method": "source", "steps": [
+      {"title": "Clone the repository", "code": "git clone https://github.com/wrong-nebula/sillage3D.git\ncd sillage3D"},
+      {"title": "Install dependencies", "code": "npm install"}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "List the built-in scenes", "code": "node cli/sillage.mjs scenes"},
+    {"title": "Render one", "body": "Draws the scene and prints the path of the PNG. Images go to output/sillage/.", "code": "node cli/sillage.mjs render alpine"},
+    {"title": "Open the viewer", "body": "Starts the viewer, at /sillage.html?scene=alpine.", "code": "node cli/sillage.mjs serve"}
+  ],
+  "tutorial": {
+    "title": "Write and render your first scene",
+    "useCase": "Create a small painted still life from a JSON scene document.",
+    "setup": ["Install Sillage 3D from source", "Have Google Chrome installed for rendering"],
+    "steps": [
+      {"title": "Write a starter scene", "code": "node cli/sillage.mjs new scenes/still.json"},
+      {"title": "Check it", "body": "Inspects the scene in milliseconds without a browser.", "code": "node cli/sillage.mjs inspect scenes/still.json"},
+      {"title": "Draw it", "code": "node cli/sillage.mjs render scenes/still.json"},
+      {"title": "See all sides", "body": "Renders four sides of the scene in one labelled image.", "code": "node cli/sillage.mjs views scenes/still.json"}
+    ],
+    "expected": "PNG images of your scene in output/sillage/, including a labelled image with four views.",
+    "nextSteps": ["Edit the forms and colours in scenes/still.json and render again", "Read the Prompting Sillage guide and add the MCP server to your LLM client"]
+  },
+  "costs": [
+    {"label": "Software", "value": "Free for any noncommercial purpose under the PolyForm Noncommercial License 1.0.0. Commercial use is not covered.", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "Rendering from the command line fails", "solution": "Drawing needs a browser with a GPU. Install Google Chrome, which the tools run headless."},
+    {"problem": "Renders feel slow", "solution": "Most of the time is starting the browser. The MCP server keeps one browser open, so later renders are faster."}
+  ],
+  "bestFor": ["Painterly 3D scenes", "Stylised levels and dioramas", "LLM-driven scene design over MCP", "Noncommercial projects"],
+  "heroCommands": [{"comment": "Install", "command": "npm install"}, {"comment": "Render a built-in scene", "command": "node cli/sillage.mjs render alpine"}]
+}

@@ -1,0 +1,68 @@
+{
+  "summary": "Mac app that generates print posters as editable vector scenes, ranks them with a tunable jury and lets you finish them by hand.",
+  "type": "Desktop app (macOS)",
+  "whatItDoes": "Plakt makes populations of posters from your text, scores each one with a committee of judges, evolves the ones you pick over several rounds and lets you edit the winner before exporting it for print. One of the judges can be a small local model trained on your own Yes/No votes.",
+  "problem": "Exploring many poster designs by hand is slow. Plakt generates and ranks lots of options for you, so you can spend your time choosing and polishing instead of starting from a blank page.",
+  "whoFor": ["Graphic designers who want to explore many poster layouts quickly", "People who make print posters on a Mac", "Developers who want LLM agents to create and edit posters through MCP tools"],
+  "whyChoose": "Everything runs on your Mac with no account, no keys and no network, and the posters stay editable vector scenes rather than flat images.",
+  "requirements": ["A Mac with Apple silicon and macOS 15 or later for the packaged build", "Swift 6.0 or later (Xcode or the Apple Command Line Tools) to build from source"],
+  "overview": [
+    "Plakt is a poster workshop for the Mac. You type your copy, choose a seed and a batch size, and it generates posters in fourteen procedural style directions such as Swiss, kinetic type, halftone and guilloche. The posters are drawn as real vector geometry with Core Graphics and Core Text.",
+    "Each poster is judged by a committee: craft checks for legibility, spacing and type, style heads, designer-affinity profiles and, if you want, your own taste jury, a local model trained on your votes. You mark the posters you like, evolve them over more rounds, then move, scale, rotate and kern elements by hand before exporting a print-size PNG, a vector PDF or the editable scene as JSON.",
+    "The same engine is available to LLM agents as tools over MCP or the shell. Plakt is an early alpha: the source in this repository still uses its old name PosterLab and has not caught up with the packaged build, and no licence has been chosen yet."
+  ],
+  "features": [
+    {"title": "Poster generation", "body": "Creates whole populations of posters from your copy in fourteen procedural style directions, as editable vector scenes."},
+    {"title": "Judging committee", "body": "Scores every poster with craft checks, style heads, designer profiles and an optional taste jury trained on your own votes."},
+    {"title": "Evolution", "body": "Breeds the posters you pick over several rounds and keeps their ancestry, scores and ballots in plain files you can reopen."},
+    {"title": "Hand editing", "body": "Lets you move, scale and rotate elements, apply type and shape systems, and kern by hand or optically."},
+    {"title": "Print export", "body": "Exports a 3508 px PNG (A4 at 300 dpi), an A4 vector PDF with outlined type, or the editable scene as JSON."},
+    {"title": "Agent tools", "body": "Serves the engine to LLM agents as 23 tools over MCP or the shell."}
+  ],
+  "strengths": ["Runs fully offline with no account or keys", "Posters stay editable vector scenes", "Studies, votes and exports are ordinary files you keep", "Has both an app and a command-line tool"],
+  "limitations": ["Early alpha; read the alpha notes before relying on it", "The source here still builds PosterLab and is behind the packaged Plakt build", "Not notarised by Apple, so macOS blocks it the first time you open it", "No licence chosen yet, so all rights are reserved", "macOS only"],
+  "useCases": [
+    {"title": "Explore poster ideas", "body": "Generate a batch of posters for an event title and let the jury surface the strongest layouts."},
+    {"title": "Train your own taste", "body": "Vote Yes or No on posters so a local model learns which designs you prefer and helps rank new ones."},
+    {"title": "Posters from an agent", "body": "Let an LLM agent create, critique, rank and export posters through Plakt's MCP server."}
+  ],
+  "prerequisites": ["A Mac with Apple silicon and macOS 15 or later", "For building from source: Swift 6.0 or later"],
+  "supportedOs": ["macOS"],
+  "install": [
+    {"os": "macos", "label": "Download the packaged app", "method": "binary", "steps": [
+      {"title": "Download the build", "body": "Get Plakt-0.1.1-alpha-macos-arm64.zip from the Releases page of the repository and unzip it. Inside are Plakt.app and a short note on how to open it."},
+      {"title": "Move it to Applications", "body": "Drag Plakt into your Applications folder and double-click it. macOS warns it could not verify the app: click Done, not Move to Trash."},
+      {"title": "Allow it once", "body": "Open System Settings, choose Privacy & Security, scroll to Security and click Open Anyway next to the Plakt message, then confirm with your password or Touch ID. Or run this one line in Terminal instead.", "code": "xattr -dr com.apple.quarantine /Applications/Plakt.app"}
+    ]},
+    {"os": "macos", "label": "Build from source", "method": "source", "steps": [
+      {"title": "Build", "body": "From the repository folder, run the build script. It writes the app and the command-line tool to the dist folder.", "code": "./scripts/build.sh"},
+      {"title": "Open the app", "body": "The source still uses the old name, so the app is called PosterLab. It is ad-hoc signed for your own Mac and not notarized.", "code": "open dist/PosterLab.app"}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Generate a study", "body": "In the app, edit the copy, set a seed and batch size, and press Generate study. Inspect the scores, mark parents with the plus button and press Evolve picked."},
+    {"title": "Export", "body": "Export the selected poster as PNG or PDF. Studies are saved under ~/Documents/PosterLab/."}
+  ],
+  "tutorial": {
+    "title": "Make a poster study from the command line",
+    "useCase": "Generate and evolve a set of posters for one title, then render a print-size image.",
+    "setup": ["Build from source so the poster command exists in dist/"],
+    "steps": [
+      {"title": "Generate and evolve", "body": "Create a study of posters for a title and subtitle with a fixed seed, evolved over a few rounds.", "code": "./dist/poster generate --title 'MATTER AND FORM' --subtitle 'Design Research' --seed 2026 --count 12 --rounds 3 --out output/study"},
+      {"title": "Render for print", "body": "Render a generation from the study at print width.", "code": "./dist/poster render --resume output/study/generation-2/generation.json --width 3508 --out output/print"}
+    ],
+    "expected": "A study folder with posters, scores and manifests, and print-size renders in output/print.",
+    "nextSteps": ["Read the Getting started guide for the taste jury, editing and agent use", "Run poster mcp to let an LLM agent work with Plakt"]
+  },
+  "costs": [
+    {"label": "Software", "value": "The README lists no price, but no licence has been chosen yet, so all rights are reserved.", "tone": "depends"},
+    {"label": "Accounts and keys", "value": "None needed: everything runs locally with no network.", "tone": "free"}
+  ],
+  "troubleshooting": [
+    {"problem": "macOS says it could not verify Plakt", "solution": "Click Done, then go to System Settings, Privacy & Security and click Open Anyway, or run xattr -dr com.apple.quarantine /Applications/Plakt.app in Terminal."},
+    {"problem": "The Open Anyway button is missing", "solution": "It only appears for about an hour after the first attempt. Double-click Plakt again and go back to Privacy & Security."}
+  ],
+  "bestFor": ["Poster exploration on a Mac", "Offline generative design", "Training a personal taste model", "Agent-driven design via MCP"],
+  "heroCommands": [{"comment": "Build from source", "command": "./scripts/build.sh"}]
+}
