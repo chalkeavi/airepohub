@@ -1,0 +1,62 @@
+{
+  "summary": "Set of Claude skills that help YouTube creators write scripts, titles, chapters and Shorts and read their retention data.",
+  "type": "Claude Code skills",
+  "whatItDoes": "A pack of eleven Claude skills, plus six small Python tools, that help you run a YouTube channel: writing scripts and hooks, checking title and thumbnail pairs, turning transcripts into edit lists and chapters, finding Shorts in long videos, and reading your audience-retention export. The skills only write; you do the uploading.",
+  "problem": "Running a channel means a lot of separate writing and analysis jobs, from hooks and titles to comment replies and retention reviews. This pack gives Claude a ready-made way to do each one in your own voice, without connecting any account.",
+  "whoFor": ["YouTube creators who use Claude", "Small teams that script, edit and package videos", "Creators who want to read their retention data more closely"],
+  "whyChoose": "It is free under MIT, needs no signup, API key or connected account, never publishes anything for you, and does not invent numbers: if a skill needs a figure it doesn't have, it asks you.",
+  "requirements": ["Claude Code (or any Claude chat, with fewer features)", "Python 3 for the six helper tools"],
+  "overview": [
+    "The YouTube agent skill is a pack of eleven commands for Claude, such as /yt-script, /yt-package, /yt-edit, /yt-retention and /yt-shorts. Each covers one job in running a channel, from turning an idea into a spoken script with hooks to triaging the comment section and replying in your voice.",
+    "Six of the skills come with small Python tools that run on a clean Python 3 with no dependencies: a hook scorer, a title and thumbnail linter, a dead-air finder that makes an edit decision list, a chapter validator, a retention reader and an outlier finder for your niche. The author says these tools are what make the skills more than prompts.",
+    "Every skill reads a voice file you fill in once from the included template. Nothing is published automatically: each skill ends with a block you copy and a question about whether to ship it or change it."
+  ],
+  "features": [
+    {"title": "Script and hook writing", "body": "/yt-script turns one idea into five scored hooks and a spoken script with the retention beats marked."},
+    {"title": "Title and thumbnail check", "body": "/yt-package lints the title and thumbnail as one pairing for truncation, duplication and vagueness."},
+    {"title": "Edit decision lists", "body": "/yt-edit reads a transcript and lists dead air, filler cues and retakes with timecodes."},
+    {"title": "Retention reading", "body": "/yt-retention reads your retention export and points to where viewers left and what to change."},
+    {"title": "Shorts and chapters", "body": "/yt-shorts finds Shorts inside a long video and /yt-chapters builds chapters checked against YouTube's rules."},
+    {"title": "Niche research", "body": "/yt-viral ranks what is working in your niche by how far each video beat its own channel's usual results, from public listings only."}
+  ],
+  "strengths": ["No signup, API key or account connection", "Never publishes for you", "Helper tools need only Python 3", "Says plainly what its scores can and cannot predict"],
+  "limitations": ["It does not publish to YouTube; you upload yourself", "hookscore.py is a heuristic, not a predictor of views", "Pasting a single SKILL.md into a chat without Claude Code loses the Python tools, which matter most for /yt-script, /yt-retention and /yt-edit"],
+  "useCases": [
+    {"title": "Script a new video", "body": "Give /yt-script an idea and get scored hooks and a full spoken script in your voice."},
+    {"title": "Fix a video that lost viewers", "body": "Feed your retention export to /yt-retention to see the drop-offs and what you were saying there."},
+    {"title": "Repurpose a long video", "body": "Use /yt-shorts and /yt-chapters on a transcript to get Shorts ideas and valid chapters."}
+  ],
+  "prerequisites": ["Claude Code", "Git", "Python 3 for the helper tools"],
+  "supportedOs": ["Windows", "macOS", "Linux"],
+  "install": [
+    {"os": "all", "label": "Install as a plugin", "method": "plugin", "steps": [
+      {"title": "Add the marketplace and install", "body": "Run these inside Claude Code.", "code": "/plugin marketplace add Jakeschincariol/youtube-agent-skill\n/plugin install youtube-agent"}
+    ]},
+    {"os": "all", "label": "Copy the skills yourself", "method": "source", "steps": [
+      {"title": "Clone and copy the skills", "body": "This installs them globally. For one project only, copy the same folders into that repo's .claude/skills/ instead.", "code": "git clone https://github.com/Jakeschincariol/youtube-agent-skill.git\ncp -r youtube-agent-skill/skills/yt-* ~/.claude/skills/"}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Set up your voice", "body": "Copy templates/voice.md to ~/.claude/youtube/voice.md and fill it in, or send Claude three of your own videos and ask it to write your voice.md from them. Every skill reads this file."},
+    {"title": "Try a skill", "body": "Run /yt-script in Claude Code with an idea for a video."}
+  ],
+  "tutorial": {
+    "title": "Score a hook and check a title",
+    "useCase": "Test an opening line and a title and thumbnail pair before you record.",
+    "setup": ["Clone the repository", "Have Python 3 installed"],
+    "steps": [
+      {"title": "Score a hook", "body": "Runs the hook panel on one line. Treat a low score as a reason to look again, not a verdict.", "code": "python3 skills/yt-script/hookscore.py --hook \"one line\""},
+      {"title": "Lint a title and thumbnail", "body": "Replace the dots with your title and thumbnail text.", "code": "python3 skills/yt-package/title.py --title \"...\" --thumb \"...\""}
+    ],
+    "expected": "A hook score from the panel and a list of title and thumbnail problems to fix, if any.",
+    "nextSteps": ["Run /yt-script in Claude Code to write the full script", "Use /yt-chapters on the transcript once the video is cut"]
+  },
+  "costs": [
+    {"label": "Software", "value": "Free and open source under the MIT licence", "tone": "free"},
+    {"label": "Claude", "value": "You need access to Claude to run the skills; the README lists no other cost", "tone": "depends"}
+  ],
+  "troubleshooting": [],
+  "bestFor": ["YouTube creators using Claude", "Scripting and hooks", "Retention analysis", "Repurposing long videos into Shorts"],
+  "heroCommands": [{"comment": "Install in Claude Code", "command": "/plugin marketplace add Jakeschincariol/youtube-agent-skill"}]
+}
