@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "airepohub",
-  "main": ".open-next/worker.js",
+  // worker.ts wraps .open-next/worker.js with the edge cache (decision #45).
+  "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -22,5 +23,7 @@
     "NEXT_PUBLIC_SUPABASE_URL": "https://ugykphnasjjtmzeygwoq.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_79lG_KOGvsGHfbD7k0xMTw_g5H-zlkY"
   },
+  // Deployed version id: part of the edge-cache key so a deploy never serves HTML from the previous build.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true }
 }

@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** 6 — Cloudflare deploy (config PR open, not deployed). Milestone 5 (admin) not started.
-**Last updated:** 2026-11-28
+**Last updated:** 2026-12-03
 
 ## Done (implemented and checked)
 - Milestone 1 (PR #1): docs and memory, schema, homepage, product page, categories, search, about, legal
@@ -57,6 +57,11 @@
   expire raised to 30 days. Root cause inside OpenNext (why an expired entry hangs) not fixed; watch that pages refresh.
 - 2026-11-29: Real fix (decision #44): Cache Components off, classic ISR. Pages refresh in the background without deploys
   (checked in a local Worker against the live DB with 60s timings: STALE → refreshed → HIT on home, about, repo pages).
+- 2026-12-03: CPU limit fix (decision #45): edge cache in front of Next (Cache API, manual stale-while-revalidate),
+  legal/about pages as static assets, SEO-tool crawlers blocked in robots.txt. Checked: 12 unit tests (hits, stale
+  refresh once, failed refresh keeps stale, no cookies/private/5xx stored, 404/301 TTLs, HEAD, version key), full
+  OpenNext build, local Worker (MISS → HIT on home, repo, category, share image, robots; legal pages served as assets
+  without the Worker). Background refresh through the service binding can only be checked live.
 
 ## Not done / known gaps
 - Weekly board and Trending appear ~7 days after the first real job run; monthly after ~30 days.
