@@ -1,0 +1,69 @@
+{
+  "summary": "Windows app that turns long GTA streams and videos into captioned vertical clips, using an AI to pick the moments.",
+  "type": "Desktop app (Windows)",
+  "whatItDoes": "DoomClipper downloads a stream or video from a link or file, writes the transcript on your computer, has an AI pick the moments worth clipping, and turns each one into a finished vertical short with the streamer's face on top, the game below and word-by-word captions. It can also record live streams and build Top 5 countdown videos with an AI voice-over.",
+  "problem": "Cutting a long stream into short vertical clips by hand takes hours of watching, trimming, reframing and captioning. DoomClipper does the finding and the formatting for you, and you review the results.",
+  "whoFor": ["GTA 6 streamers and their editors", "Creators who post Shorts, TikToks or Reels from long gameplay videos", "Clip channels that have permission from the original creators"],
+  "whyChoose": "It runs on your own Windows computer and can use your existing Claude or ChatGPT plan instead of a paid API key; without any AI it still finds clips by loudness and chat.",
+  "requirements": ["Windows 10 or 11 (64-bit)", "About 2 GB free for the app and models, plus room for your videos", "An AI: your Claude or ChatGPT plan, an API key, or a local model with Ollama (optional)"],
+  "overview": [
+    "DoomClipper is a Windows app for making vertical clips from long GTA 6 streams and videos. Paste a YouTube, Twitch, Kick, X or Reddit link, or drop in your own file, and it downloads the video, transcribes it locally with a speech model, and asks an AI which moments are worth clipping. Each clip comes out as a 9:16 short with the webcam found automatically, word-by-word captions, a heading with emoji, a branded frame and an end card.",
+    "Beyond single videos, it can record live streams and clip the strongest moments as they happen, and build Top 5 countdown videos from several sources with an AI voice-over and royalty-free music. A Studio view lets you trim, reposition, restyle and fix captions on one clip with an exact preview.",
+    "The AI can be your Claude plan through Claude Code, your ChatGPT plan through Codex, an API key from several providers, or a local model with Ollama. This repository holds the installer releases and documentation; the README does not include the app's source code."
+  ],
+  "features": [
+    {"title": "AI-picked clips", "body": "Transcribes the video on your computer and has an AI choose the moments worth clipping and write titles."},
+    {"title": "Face and game layout", "body": "Finds the webcam automatically and puts the streamer on top and the game below, or uses picture-in-picture."},
+    {"title": "Word-by-word captions", "body": "Adds captions in several styles, and you can fix any word in Studio."},
+    {"title": "Countdown videos", "body": "Builds Top 5 videos from several sources with an AI voice-over and royalty-free music."},
+    {"title": "Live recording", "body": "Records a stream and clips the strongest moments as they happen, or lets you mark a moment by hand."},
+    {"title": "Review and posting", "body": "Keeps a review queue and can schedule posts to your own YouTube, TikTok and Instagram accounts."}
+  ],
+  "strengths": ["Runs on your own computer", "Works with an existing Claude or ChatGPT plan, API keys or a local Ollama model", "No graphics card required", "Can switch to a backup AI when one plan hits its limit"],
+  "limitations": ["Windows only", "The repository has releases and docs, not the app's source code", "Built around GTA 6 content", "The first setup downloads a speech model and an AI voice", "Windows SmartScreen may warn about the new installer"],
+  "useCases": [
+    {"title": "Clip a long stream", "body": "Paste a stream link and get finished vertical clips with captions to review."},
+    {"title": "Make a countdown Short", "body": "Pick a topic, choose source videos, and let it rank the moments for a Top 5 video."},
+    {"title": "Clip while live", "body": "Record a streamer and mark or auto-pick the top moments as they happen."}
+  ],
+  "prerequisites": ["Windows 10 or 11 (64-bit)", "About 2 GB of free disk space plus room for videos"],
+  "supportedOs": ["Windows"],
+  "install": [
+    {"os": "windows", "label": "Install the Windows app", "method": "binary", "steps": [
+      {"title": "Download the installer", "body": "Get DoomClipper-Setup-<version>.exe from the latest release on the repository's Releases page (about 150 MB)."},
+      {"title": "Run it", "body": "It installs for your Windows user only, so there is no administrator prompt. If SmartScreen says Windows protected your PC, click More info, then Run anyway."},
+      {"title": "Let it finish its downloads", "body": "The last step downloads the English speech model and the AI voice once, each with a progress bar. If you skip it, they download the first time they are needed."},
+      {"title": "Start DoomClipper", "body": "Open it from the Start menu or the desktop. A small window keeps it running and the dashboard opens in your browser. Closing that window stops DoomClipper."}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Connect an AI", "body": "Open Settings, then AI, and choose your Claude plan (Claude Code), your ChatGPT plan (Codex), an API key, or a local model with Ollama. Press Save and test."},
+    {"title": "Make your first clips", "body": "Paste a link on the dashboard, or upload a video, and press Make clips. Watch progress in All videos."}
+  ],
+  "tutorial": {
+    "title": "Turn one video into reviewed clips",
+    "useCase": "Make short vertical clips from a long gameplay video you have permission to use.",
+    "setup": ["Install DoomClipper and let it finish its downloads", "Connect an AI in Settings, or skip it to find clips by loudness and chat"],
+    "steps": [
+      {"title": "Start the job", "body": "Paste the video link on the dashboard and press Make clips."},
+      {"title": "Review the clips", "body": "Approve a clip, re-make it, or open it in Studio."},
+      {"title": "Polish in Studio", "body": "Trim it, move the heading, change the layout or captions, fix a word, then press Export clip."},
+      {"title": "Post or download", "body": "Connect YouTube, TikTok or Instagram under Settings, Connected apps, or simply download the clips."}
+    ],
+    "expected": "Finished vertical clips with captions, saved in %LOCALAPPDATA%\\DoomClipper and ready to download or post.",
+    "nextSteps": ["Try a countdown video from a topic", "Add a streamer under Streamers and record live", "Set a backup AI so clipping continues when one plan hits its limit"]
+  },
+  "costs": [
+    {"label": "Software", "value": "MIT licensed", "tone": "free"},
+    {"label": "AI", "value": "Your Claude or ChatGPT plan (counts toward its usage), a paid API key, or a free local model with Ollama", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "Windows protected your PC", "solution": "Click More info, then Run anyway. The installer is new and not signed by a large publisher."},
+    {"problem": "The dashboard doesn't open", "solution": "Click Open dashboard in the small DoomClipper window, or Open logs to see why."},
+    {"problem": "Not signed in for Claude Code or Codex", "solution": "Go to Settings, AI, Sign in with your plan, finish in the browser, then press Save and test."},
+    {"problem": "Your plan hit its limit", "solution": "Set a backup AI in Settings, AI, and DoomClipper switches by itself."}
+  ],
+  "bestFor": ["GTA 6 stream clipping", "Vertical Shorts from long videos", "Creators with a Claude or ChatGPT plan", "Windows users"],
+  "heroCommands": []
+}
