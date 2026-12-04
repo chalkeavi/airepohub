@@ -1,0 +1,65 @@
+{
+  "summary": "Skill for AI coding assistants that makes answers lead with the next action, number steps and drop filler.",
+  "type": "Coding-assistant skill",
+  "whatItDoes": "i-have-adhd is a skill or plugin for your coding assistant that changes how it writes answers. It puts the action first, numbers the steps, ends with one concrete next step and cuts openers like \"Great question!\" and closers like \"Hope this helps!\".",
+  "problem": "AI coding assistants often bury the actual answer under preamble, tangents and recaps, which makes replies slow to act on. This skill gives the assistant firm rules so the useful part comes first.",
+  "whoFor": ["Developers who want shorter, action-first answers from their coding assistant", "People with ADHD who find long AI replies hard to follow", "Anyone tired of scrolling past filler to find the command"],
+  "whyChoose": "It is a small, readable set of rules in one SKILL.md file that you can fork and tune, and it needs no ADHD diagnosis to be useful.",
+  "requirements": ["A coding assistant that supports skills or plugins, such as Claude Code"],
+  "overview": [
+    "i-have-adhd is a skill for coding assistants that reshapes their answers so they can be acted on right away. Instead of a long paragraph that eventually mentions the fix, you get the file and line to change, numbered steps, and one next step at the end.",
+    "The skill has 10 rules: lead with the next action, number multi-step tasks, end with one concrete next step, suppress tangents, restate state every turn, give specific time estimates, make wins visible, keep errors matter-of-fact, cap lists to 5 items, and skip preamble, recaps and closers.",
+    "It is loosely based on The Adult ADHD Tool Kit by J. Russell Ramsay and Anthony L. Rostain, adapted for how an LLM should respond rather than how a person should organise their day. The full rules live in skills/i-have-adhd/SKILL.md, and you can fork the repository to tune them."
+  ],
+  "features": [
+    {"title": "Action first", "body": "Answers open with the next action, such as the command, path or snippet, instead of a preamble."},
+    {"title": "Numbered steps", "body": "Multi-step work comes as a numbered list with one concrete next step at the end."},
+    {"title": "No filler", "body": "Drops openers, recaps and closers like \"Hope this helps!\" and suppresses tangents."},
+    {"title": "Visible progress", "body": "Restates where things stand every turn and shows what now works after a change."},
+    {"title": "Tunable rules", "body": "Fork the repository and edit one SKILL.md file to change the rules, then install your copy."}
+  ],
+  "strengths": ["Small and easy to read", "Works as a plugin or a plain skill file", "MIT licensed", "Clear before-and-after example in the README"],
+  "limitations": ["It changes answer style only; it does not add new abilities to the assistant", "Lists are capped to 5 items, which may hide options you wanted"],
+  "useCases": [
+    {"title": "Faster debugging replies", "body": "Get the file, line and test command first when asking your assistant to fix a bug."},
+    {"title": "Staying focused", "body": "Keep long coding sessions on one issue at a time with progress restated each turn."},
+    {"title": "Custom answer style", "body": "Fork the skill and edit its rules to match how you like answers written."}
+  ],
+  "prerequisites": ["A coding assistant with skill or plugin support"],
+  "supportedOs": ["Windows", "macOS", "Linux"],
+  "install": [
+    {"os": "all", "label": "Ask your assistant to install it", "method": "prompt", "steps": [
+      {"title": "Paste this into your assistant", "body": "Copy the line below into your coding assistant's prompt. It installs the skill using the instructions in the repository's AGENTS.md.", "code": "Install the i-have-adhd skill/plugin from https://github.com/ayghri/i-have-adhd, refer to the repo's AGENTS.md for instructions."}
+    ]},
+    {"os": "all", "label": "Install by hand", "method": "docs", "steps": [
+      {"title": "Follow INSTALL.md", "body": "The repository's INSTALL.md has step-by-step instructions for each supported coding assistant."}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Invoke the skill", "body": "Restart your coding assistant, then run /i-have-adhd."},
+    {"title": "Ask a question", "body": "Ask something you would normally get a long answer to, and check that the reply opens with the action and numbered steps."}
+  ],
+  "tutorial": {
+    "title": "Use your own tuned copy of the rules",
+    "useCase": "Change the rules to your taste and install your fork in Claude Code.",
+    "setup": ["Fork the repository on GitHub", "Edit skills/i-have-adhd/SKILL.md in your fork"],
+    "steps": [
+      {"title": "Remove the upstream copy", "body": "The fork and the original share both names, so drop the original first.", "code": "claude plugin uninstall i-have-adhd\nclaude plugin marketplace remove i-have-adhd"},
+      {"title": "Add your fork", "body": "Replace <your-username> with your GitHub username.", "code": "claude plugin marketplace add <your-username>/i-have-adhd"},
+      {"title": "Install it", "code": "claude plugin install i-have-adhd@i-have-adhd"},
+      {"title": "Use it", "body": "Restart your coding assistant, then re-invoke /i-have-adhd."}
+    ],
+    "expected": "Your assistant answers using your edited rules.",
+    "nextSteps": ["Read the full rules in SKILL.md", "Compare answers before and after on a real task"]
+  },
+  "costs": [
+    {"label": "Software", "value": "Free and open source under the MIT licence", "tone": "free"},
+    {"label": "Coding assistant", "value": "Depends on the assistant you use it with", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "Your fork won't install next to the original", "solution": "Uninstall the upstream plugin and remove its marketplace first, because the fork and upstream share both names."}
+  ],
+  "bestFor": ["Action-first AI answers", "Developers with ADHD", "Claude Code users", "Cutting filler from assistant replies"],
+  "heroCommands": [{"comment": "Install a fork in Claude Code", "command": "claude plugin install i-have-adhd@i-have-adhd"}]
+}
