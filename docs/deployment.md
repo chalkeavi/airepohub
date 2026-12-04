@@ -54,6 +54,14 @@ measure this in Milestone 6 before launch rather than assume the free tier is en
 - Build warnings to watch: Node middleware (`src/proxy.ts`) is experimental on Cloudflare; Cache Components must stay
   off (decision #44): with it on, pages hung on Workers when re-rendered (outage 2026-11-29).
 
+## Edge cache and the free plan's 10 ms CPU limit (decision #45)
+- `wrangler.jsonc` `main` is `worker.ts`, which wraps `.open-next/worker.js` with `src/worker/edge-cache.ts`.
+- Check a live page: `curl -sI https://airepohub.dev/repo/ollama | grep -i x-edge` → `x-edge-cache: HIT` and
+  `x-edge-age` on a repeat request (MISS the first time in each Cloudflare location, STALE while it refreshes).
+- The Cache API is a no-op on `*.workers.dev`; there every request goes to Next as before.
+- `pnpm cf:build` ends with `scripts/export-static-pages.mjs` (legal/about pages into static assets). A custom
+  build command must keep that step.
+
 ## Workers Builds settings (Cloudflare dashboard)
 | Setting | Value |
 |---|---|
