@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** 6 — Cloudflare deploy (config PR open, not deployed). Milestone 5 (admin) not started.
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-05
 
 ## Done (implemented and checked)
 - Milestone 1 (PR #1): docs and memory, schema, homepage, product page, categories, search, about, legal
@@ -62,6 +62,10 @@
   refresh once, failed refresh keeps stale, no cookies/private/5xx stored, 404/301 TTLs, HEAD, version key), full
   OpenNext build, local Worker (MISS → HIT on home, repo, category, share image, robots; legal pages served as assets
   without the Worker). Background refresh through the service binding can only be checked live.
+- 2026-12-05: Supabase egress cut (decision #46): proxy looks up one slug instead of loading every slug; related repos
+  use a light candidate query. Estimated ~285 → ~60 MB/day of response bodies. Checked: 4 new route tests, 108 total,
+  full Cloudflare build against the live DB (related repos identical to the live site on ollama, open-webui, langchain,
+  agent-reach), local Worker: 200/301/404 for repo and category slugs. Supabase's own egress meter isn't visible to us.
 
 ## Not done / known gaps
 - Weekly board and Trending appear ~7 days after the first real job run; monthly after ~30 days.

@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decideRoute, loadRouteIndex } from "@/lib/route-index";
+import { decideRoute, loadRouteIndexFor } from "@/lib/route-index";
 
 // Runs before rendering, so it can still set the HTTP status: unknown repo/category slugs get a
 // real 404 (pages stream, which would otherwise commit to 200), and old slugs get a 301.
 export async function proxy(request: NextRequest) {
-  const index = await loadRouteIndex();
+  const index = await loadRouteIndexFor(request.nextUrl.pathname);
   if (!index) return NextResponse.next();
   const decision = decideRoute(request.nextUrl.pathname, index);
   if (decision.action === "redirect") {

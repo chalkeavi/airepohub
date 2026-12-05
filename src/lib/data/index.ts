@@ -20,6 +20,7 @@ import {
   fetchLatestStatsCheck,
   fetchPublishedCount,
   fetchRanking,
+  fetchRelatedCandidates,
   fetchRepoBySlug,
   fetchRepos,
   fetchSeoOverride,
@@ -238,27 +239,31 @@ export const getRepositoryContent = cached("getRepositoryContent", "hours", asyn
 export const getRelatedRepositories = cached("getRelatedRepositories", "hours", async function getRelatedRepositories(slug: string, limit = 4): Promise<Repository[]> {
   const repo = await getRepositoryBySlug(slug);
   if (!repo) return [];
-  const score = (r: Repository) =>
+  const score = (r: Pick<Repository, "categorySlugs" | "primaryLanguage" | "kind">) =>
     (r.categorySlugs.some((c) => repo.categorySlugs.includes(c)) ? 4 : 0) +
     (r.primaryLanguage && r.primaryLanguage === repo.primaryLanguage ? 2 : 0) +
     (r.kind && r.kind === repo.kind ? 1 : 0);
-  // Candidates: the most-starred repos in the same primary category (else same language).
-  const pool = supabaseConfigured()
-    ? (
-        await fetchRepos(
-          repo.categorySlugs[0]
-            ? { category: repo.categorySlugs[0], excludeSlug: slug, limit: 24 }
-            : { language: repo.primaryLanguage ?? undefined, excludeSlug: slug, limit: 24 },
-        )
-      ).repositories
-    : published();
-  return pool
-    .filter((r) => r.slug !== slug)
-    .map((r) => ({ r, s: score(r) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || b.r.stars - a.r.stars)
-    .slice(0, limit)
-    .map((x) => x.r);
+  const pick = <T extends Pick<Repository, "slug" | "stars" | "categorySlugs" | "primaryLanguage" | "kind">>(pool: T[]) =>
+    pool
+      .filter((r) => r.slug !== slug)
+      .map((r) => ({ r, s: score(r) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s || b.r.stars - a.r.stars)
+      .slice(0, limit)
+      .map((x) => x.r);
+  if (!supabaseConfigured()) return pick(published());
+  // Candidates: the most-starred repos in the same primary category (else same language), scored on a
+  // light projection; full rows are fetched only for the winners (decision #46, egress).
+  const candidates = await fetchRelatedCandidates(
+    repo.categorySlugs[0]
+      ? { category: repo.categorySlugs[0], excludeSlug: slug, limit: 24 }
+      : { language: repo.primaryLanguage ?? undefined, excludeSlug: slug, limit: 24 },
+  );
+  const winners = pick(candidates).map((c) => c.slug);
+  if (!winners.length) return [];
+  const { repositories } = await fetchRepos({ slugs: winners, limit: winners.length });
+  const bySlug = new Map(repositories.map((r) => [r.slug, r]));
+  return winners.map((s) => bySlug.get(s)).filter((r): r is Repository => !!r);
 });
 
 export interface SearchParams {

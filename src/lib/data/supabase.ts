@@ -157,6 +157,33 @@ export async function fetchRepos(q: RepoQuery): Promise<{ total: number; reposit
   return { total: res.count ?? rows.length, repositories: rows.map(toRepository) };
 }
 
+/** What related-repo scoring needs, without descriptions or topics (decision #46: full rows for 24 candidates per page were a big share of egress). */
+export interface RelatedCandidate {
+  slug: string;
+  stars: number;
+  primaryLanguage: string | null;
+  kind: RepoKind | null;
+  categorySlugs: string[];
+}
+
+export async function fetchRelatedCandidates(q: { category?: string; language?: string; excludeSlug: string; limit: number }): Promise<RelatedCandidate[]> {
+  const res = await repoQuery({ ...q, columns: "slug, stars, primary_language, kind, repository_categories(categories(slug))" });
+  const rows = check(res, "related candidates") as unknown as {
+    slug: string;
+    stars: number;
+    primary_language: string | null;
+    kind: RepoKind | null;
+    repository_categories: { categories: { slug: string } | null }[] | null;
+  }[];
+  return rows.map((r) => ({
+    slug: r.slug,
+    stars: r.stars,
+    primaryLanguage: r.primary_language,
+    kind: r.kind,
+    categorySlugs: (r.repository_categories ?? []).map((c) => c.categories?.slug).filter((s): s is string => !!s),
+  }));
+}
+
 export async function fetchRepoBySlug(slug: string): Promise<Repository | null> {
   const res = await db().from("repositories").select(REPO_COLUMNS).eq("slug", slug).eq("status", "published").maybeSingle();
   const row = check(res, "repository") as unknown as RepoRow | null;
