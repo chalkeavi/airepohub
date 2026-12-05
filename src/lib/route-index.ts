@@ -37,45 +37,77 @@ export function decideRoute(pathname: string, index: RouteIndex): RouteDecision 
 }
 
 const TTL_MS = 5 * 60 * 1000;
-let cached: { index: RouteIndex; expires: number } | null = null;
+const MAX_MEMO = 5000;
 
-/** Loads (and caches per instance for 5 minutes) the route index. Null when Supabase isn't configured or unreachable. */
-export async function loadRouteIndex(now = Date.now()): Promise<RouteIndex | null> {
-  if (cached && cached.expires > now) return cached.index;
+type Fetcher = (path: string) => Promise<unknown>;
+
+function supabaseFetcher(): Fetcher | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;
-  const get = async <T,>(path: string): Promise<T> => {
+  return async (path) => {
     const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, accept: "application/json" } });
     if (!res.ok) throw new Error(`route index ${path}: ${res.status}`);
-    return res.json() as Promise<T>;
+    return res.json();
   };
+}
+
+// Per-instance memo (5 minutes). Loading every published slug (4 pages of 1,000) per instance was ~70% of
+// the project's Supabase egress (decision #46), so only the requested slug is looked up now.
+let categoryMemo: { slugs: Set<string>; expires: number } | null = null;
+const repoMemo = new Map<string, { repos: string[]; aliases: [string, string][]; expires: number }>();
+
+export function resetRouteIndexMemo() {
+  categoryMemo = null;
+  repoMemo.clear();
+}
+
+const quoted = (values: string[]) => `(${[...new Set(values)].map((v) => `"${v.replace(/["\\]/g, "")}"`).join(",")})`;
+
+/**
+ * The part of the route index needed to decide `pathname`: the category list (tiny), or just the
+ * requested repo slug, its lowercase form and a matching alias. Null when Supabase isn't configured
+ * or unreachable (the proxy then lets the page render; unknown slugs still get noindex).
+ */
+export async function loadRouteIndexFor(pathname: string, now = Date.now(), fetcher: Fetcher | null = supabaseFetcher()): Promise<RouteIndex | null> {
+  const empty: RouteIndex = { repos: new Set(), categories: new Set(), aliases: new Map() };
+  const match = /^\/(repo|categories)\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return empty;
+  if (!fetcher) return null;
+  let slug: string;
   try {
-    // PostgREST returns at most 1,000 rows per request, so repo slugs are paged.
-    const allRepoSlugs = async () => {
-      const out: { slug: string }[] = [];
-      for (let offset = 0; ; offset += 1000) {
-        const page = await get<{ slug: string }[]>(`repositories?select=slug&status=eq.published&order=slug&limit=1000&offset=${offset}`);
-        out.push(...page);
-        if (page.length < 1000) return out;
+    slug = decodeURIComponent(match[2]);
+  } catch {
+    return empty; // decideRoute answers not_found
+  }
+  try {
+    if (match[1] === "categories") {
+      if (!categoryMemo || categoryMemo.expires <= now) {
+        const rows = (await fetcher("categories?select=slug")) as { slug: string }[];
+        categoryMemo = { slugs: new Set(rows.map((c) => c.slug)), expires: now + TTL_MS };
       }
-    };
-    const [repos, categories, aliases] = await Promise.all([
-      allRepoSlugs(),
-      get<{ slug: string }[]>("categories?select=slug"),
-      get<{ alias_slug: string | null; repositories: { slug: string } | null }[]>(
-        "repository_aliases?select=alias_slug,repositories(slug)&alias_slug=not.is.null",
-      ),
-    ]);
-    const index: RouteIndex = {
-      repos: new Set(repos.map((r) => r.slug)),
-      categories: new Set(categories.map((c) => c.slug)),
-      aliases: new Map(
-        aliases.filter((a) => a.alias_slug && a.repositories).map((a) => [a.alias_slug!.toLowerCase(), a.repositories!.slug]),
-      ),
-    };
-    cached = { index, expires: now + TTL_MS };
-    return index;
+      return { ...empty, categories: categoryMemo.slugs };
+    }
+    const lower = slug.toLowerCase();
+    let hit = repoMemo.get(slug);
+    if (!hit || hit.expires <= now) {
+      const candidates = encodeURIComponent(quoted([slug, lower]));
+      const repos = ((await fetcher(`repositories?select=slug&status=eq.published&slug=in.${candidates}`)) as { slug: string }[]).map((r) => r.slug);
+      let aliases: [string, string][] = [];
+      if (repos.length === 0) {
+        // RLS hides unpublished repos, so an alias to one comes back with repositories = null.
+        const rows = (await fetcher(`repository_aliases?select=alias_slug,repositories(slug)&alias_slug=in.${candidates}`)) as {
+          alias_slug: string | null;
+          repositories: { slug: string } | null;
+        }[];
+        aliases = rows.filter((a) => a.alias_slug && a.repositories).map((a) => [a.alias_slug!.toLowerCase(), a.repositories!.slug]);
+        repos.push(...aliases.map(([, target]) => target));
+      }
+      if (repoMemo.size >= MAX_MEMO) repoMemo.clear();
+      hit = { repos, aliases, expires: now + TTL_MS };
+      repoMemo.set(slug, hit);
+    }
+    return { ...empty, repos: new Set(hit.repos), aliases: new Map(hit.aliases) };
   } catch {
     return null; // fail open: the page itself still renders not-found with noindex
   }
