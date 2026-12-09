@@ -47,7 +47,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import {
   getCategories,
   getDataAsOf,
-  getPrerenderSlugs,
+  getAllRepoSlugs,
   getRelatedRepositories,
   getRepositoryBySlug,
   getRepositoryContent,
@@ -57,9 +57,10 @@ import { breadcrumbJsonLd, howToJsonLd, repoDescription, repoTitle, softwareSour
 import type { RepositoryContent, VerificationStatus } from "@/lib/types";
 import { DIFFICULTY_LABEL, KIND_LABEL, cn, formatCount, formatDate, licenseLabel, timeAgo } from "@/lib/utils";
 
-// Only the most-starred pages are built at deploy; the rest render on first visit, then cache.
+// Every published repo is built at deploy and exported as a static file (decision #47); a repo
+// published after the deploy renders on first visit until the next (daily) deploy.
 export async function generateStaticParams() {
-  return (await getPrerenderSlugs()).map((slug) => ({ slug }));
+  return (await getAllRepoSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/repo/[slug]">): Promise<Metadata> {

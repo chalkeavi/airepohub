@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** 6 — Cloudflare deploy (config PR open, not deployed). Milestone 5 (admin) not started.
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-09
 
 ## Done (implemented and checked)
 - Milestone 1 (PR #1): docs and memory, schema, homepage, product page, categories, search, about, legal
@@ -66,8 +66,17 @@
   use a light candidate query. Estimated ~285 → ~60 MB/day of response bodies. Checked: 4 new route tests, 108 total,
   full Cloudflare build against the live DB (related repos identical to the live site on ollama, open-webui, langchain,
   agent-reach), local Worker: 200/301/404 for repo and category slugs. Supabase's own egress meter isn't visible to us.
+- 2026-12-09: Outage fix (decision #47): most repo pages failed with Cloudflare 1102 (render CPU ~60–140 ms vs the
+  free 10 ms). All 3,496 repo pages, home and category pages are now static assets built at deploy; the daily job
+  redeploys through a Deploy Hook (needs the `CLOUDFLARE_DEPLOY_HOOK_URL` secret). Checked: lint, typecheck, 108 tests,
+  full Cloudflare build against the live DB (3,622 pages in 112 s, 3,513 exported, R2 upload cut from 2.4 GB to 21 MB),
+  local Worker: repo/home/category pages served as assets, 404/301/sitemap/search still via the Worker, client
+  navigation home → repo → category works.
 
 ## Not done / known gaps
+- Share images (`/repo/x/opengraph-image`) beyond the top 100 still render on the Worker and can hit the CPU limit.
+- Repo pages are ~200 KB of HTML each (embedded search list etc.); worth trimming.
+- R2 keeps each deploy's cache under its build id (~21 MB/deploy now); add an R2 lifecycle rule to expire old objects.
 - Weekly board and Trending appear ~7 days after the first real job run; monthly after ~30 days.
 - Rank movement (`previous_rank`) is stored but not shown in the leaderboard UI yet.
 - The sandbox proxy blocks `GET /repositories/{id}`, so the snapshot job was only unit-tested here; it runs in Actions.
