@@ -53,3 +53,17 @@ jobs:
           JOB: ${{ github.event.inputs.job || 'daily' }}
           JOB_ARGS: ${{ github.event.inputs.args || '' }}
           LLM_PROVIDER: prewritten
+      # Decision #47: repo, category and home pages are static files built at deploy, so a fresh
+      # deploy after the daily data update is what brings new numbers and new repos to the site.
+      # Needs the CLOUDFLARE_DEPLOY_HOOK_URL secret (Cloudflare → Workers → airepohub → Settings →
+      # Builds → Deploy Hooks, branch main). Skipped with a warning when it isn't set.
+      - name: Redeploy site with fresh data
+        if: ${{ !github.event.inputs.job || github.event.inputs.job == 'daily' }}
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::warning::CLOUDFLARE_DEPLOY_HOOK_URL secret not set; site pages keep the data of the last deploy."
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_HOOK" -o /dev/null && echo "Deploy triggered."

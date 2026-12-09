@@ -14,6 +14,7 @@ import { sampleCategories } from "./sample/categories";
 import { sampleRepositories } from "./sample/repositories";
 import { openseoContent } from "./sample/content/openseo";
 import {
+  fetchAllSlugs,
   fetchCategories,
   fetchContent,
   fetchLanguageCounts,
@@ -224,6 +225,15 @@ export const getPrerenderSlugs = cached("getPrerenderSlugs", "hours", async func
   const repos = supabaseConfigured() ? (await fetchRepos({ limit, columns: "slug" })).repositories : published().sort(byStars).slice(0, limit);
   return repos.map((r) => r.slug);
 });
+
+/**
+ * Every published repo slug. Repo pages are all built at deploy and served as static files
+ * (decision #47): rendering one on a Worker costs far more than the free plan's 10 ms CPU.
+ */
+export async function getAllRepoSlugs(): Promise<string[]> {
+  if (supabaseConfigured()) return fetchAllSlugs();
+  return published().map((r) => r.slug);
+}
 
 export const getRepositoryBySlug = cached("getRepositoryBySlug", "hours", async function getRepositoryBySlug(slug: string): Promise<Repository | null> {
   if (supabaseConfigured()) return fetchRepoBySlug(slug);

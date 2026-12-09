@@ -224,6 +224,11 @@ export async function fetchLanguageCounts(): Promise<Map<string, number>> {
   return counts;
 }
 
+/** Every published slug (paged, slug column only). */
+export async function fetchAllSlugs(): Promise<string[]> {
+  return (await allLight<{ slug: string }>("slug")).map((r) => r.slug);
+}
+
 export async function fetchSitemapRows(): Promise<{ slug: string; lastModified: string | null; noindex: boolean }[]> {
   const rows = await allLight<{ slug: string; published_at: string | null; stats_checked_at: string | null; seo_metadata: { noindex: boolean } | { noindex: boolean }[] | null }>(
     "slug, published_at, stats_checked_at, seo_metadata(noindex)",
