@@ -231,6 +231,10 @@ export const getPrerenderSlugs = cached("getPrerenderSlugs", "hours", async func
  * (decision #47): rendering one on a Worker costs far more than the free plan's 10 ms CPU.
  */
 export async function getAllRepoSlugs(): Promise<string[]> {
+  // Preview builds of PR branches (Workers Builds sets WORKERS_CI_BRANCH) never deploy, so they build only
+  // the top pages: a full build reads ~30k rows-requests from Supabase and counts against its free egress.
+  const branch = process.env.WORKERS_CI_BRANCH;
+  if (branch && branch !== "main") return getPrerenderSlugs();
   if (supabaseConfigured()) return fetchAllSlugs();
   return published().map((r) => r.slug);
 }
