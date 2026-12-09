@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getBeginnerFriendly,
+  getAllRepoSlugs,
   getPrerenderSlugs,
   getPublishedCount,
   getRepositoriesByCategory,
@@ -82,6 +83,17 @@ describe("data layer (sample backend)", () => {
     expect(repositories).toHaveLength(2);
     expect(total).toBeGreaterThanOrEqual(2);
     expect(repositories[0].stars).toBeGreaterThanOrEqual(repositories[1].stars);
+  });
+
+  it("builds every published repo page, but only the top ones on preview branches", async () => {
+    const published = sampleRepositories.filter((r) => r.status === "published").length;
+    expect(await getAllRepoSlugs()).toHaveLength(published);
+    process.env.WORKERS_CI_BRANCH = "some-feature";
+    try {
+      expect(await getAllRepoSlugs()).toEqual(await getPrerenderSlugs());
+    } finally {
+      delete process.env.WORKERS_CI_BRANCH;
+    }
   });
 
   it("prerenders only the most-starred pages and limits suggestions", async () => {
