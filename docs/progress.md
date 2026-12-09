@@ -72,6 +72,8 @@
   full Cloudflare build against the live DB (3,622 pages in 112 s, 3,513 exported, R2 upload cut from 2.4 GB to 21 MB),
   local Worker: repo/home/category pages served as assets, 404/301/sitemap/search still via the Worker, client
   navigation home → repo → category works.
+- 2026-12-09: Added OpenJarvis, open-higgsfield and Recordly (prewritten pages, `write` job on the thread branch;
+  VoiceStudio was already live). The `write` job now also calls the Deploy Hook so hand-picked repos go live the same day.
 
 ## Not done / known gaps
 - Share images (`/repo/x/opengraph-image`) beyond the top 100 still render on the Worker and can hit the CPU limit.
