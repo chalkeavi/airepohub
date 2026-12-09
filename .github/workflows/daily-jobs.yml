@@ -58,7 +58,8 @@ jobs:
       # Needs the CLOUDFLARE_DEPLOY_HOOK_URL secret (Cloudflare → Workers → airepohub → Settings →
       # Builds → Deploy Hooks, branch main). Skipped with a warning when it isn't set.
       - name: Redeploy site with fresh data
-        if: ${{ !github.event.inputs.job || github.event.inputs.job == 'daily' }}
+        # Also after 'write', so hand-picked repos added between daily runs go live without waiting a day.
+        if: ${{ !github.event.inputs.job || github.event.inputs.job == 'daily' || github.event.inputs.job == 'write' }}
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
         run: |

@@ -1,0 +1,75 @@
+{
+  "summary": "Desktop screen recorder and editor for making demo and walkthrough videos with auto-zooms, cursor polish and styled frames.",
+  "type": "Desktop app",
+  "whatItDoes": "Recordly records your screen or a single window, then opens an editor where you add zooms, trims, speed changes, annotations, a webcam bubble and a styled background before exporting to MP4 or GIF.",
+  "problem": "Polishing a raw screen recording usually means handing it to a motion designer for zooms, cursor clean-up and framing. Recordly does that in one free app.",
+  "whoFor": ["People making product demos and walkthroughs", "Developers recording short GIFs for docs or pull requests", "Teachers and creators recording tutorials"],
+  "whyChoose": "It is open source under AGPL 3.0, runs on macOS, Windows and Linux, and puts recording, motion effects and export in one place for free.",
+  "requirements": ["macOS 14.0 or later", "or Windows 10 Build 19041 or later", "or a modern Linux distro (PipeWire for system audio)"],
+  "overview": [
+    "Recordly is an Electron desktop app for recording and editing screen captures. It uses native capture where it can: ScreenCaptureKit on macOS and Windows Graphics Capture on Windows, with Electron capture on Linux.",
+    "After you stop recording, the editor opens. It can suggest zooms based on cursor activity, smooth the cursor, add a webcam overlay and place everything in a frame with wallpapers, gradients, blur, padding and shadows.",
+    "Projects save as .recordly files, so you can reopen and keep editing later. Recordly started as a fork of OpenScreen and has since diverged."
+  ],
+  "features": [
+    {"title": "Auto-zoom suggestions", "body": "Suggests zooms from cursor activity, and you can mark a zoom at the pointer with a shortcut while recording."},
+    {"title": "Cursor polish", "body": "Smoothing, motion blur, click bounce, size control and a loop mode for clean looping exports."},
+    {"title": "Webcam bubble", "body": "Overlay webcam footage with preset or custom positions, mirroring, roundness, shadow and optional zoom-reactive scaling."},
+    {"title": "Timeline editing", "body": "Drag-and-drop trims, zooms, speed regions, annotations, extra audio and cropping."},
+    {"title": "Styled frames", "body": "Wallpapers, solid colours, gradients, blur, rounded corners, shadows and aspect ratio presets."},
+    {"title": "MP4 and GIF export", "body": "Choose quality, GIF frame rate, looping and output size."}
+  ],
+  "strengths": ["Free and open source", "Native capture on macOS and Windows", "Projects can be saved and reopened", "Available as prebuilt releases, an AppImage and an AUR package"],
+  "limitations": ["On Linux the real cursor can't be hidden, so exports may show both cursors if the rendered cursor overlay is on", "System audio on Linux usually requires PipeWire", "On Windows builds older than 19041 the real cursor may stay visible in recordings", "This is a screen recording tool; its zooms come from cursor activity rather than an AI model"],
+  "useCases": [
+    {"title": "Product demo video", "body": "Record a feature walkthrough and add zooms and a styled background before sharing it."},
+    {"title": "GIF for documentation", "body": "Capture a short flow and export a looping GIF for a README or pull request."},
+    {"title": "Tutorial with webcam", "body": "Record your screen with a webcam bubble and narration from your microphone."}
+  ],
+  "prerequisites": ["macOS 14.0+, Windows 10 Build 19041+, or a modern Linux distro", "For building from source: Node.js and the platform build tools listed in the README"],
+  "supportedOs": ["macOS", "Windows", "Linux"],
+  "install": [
+    {"os": "all", "label": "Download a release", "method": "binary", "steps": [
+      {"title": "Download the build for your system", "body": "Prebuilt releases are on https://github.com/webadderallorg/Recordly/releases. On Windows, if you use the ZIP, extract the whole archive and open Recordly.exe from that folder."}
+    ]},
+    {"os": "linux", "label": "Linux AppImage", "method": "appimage", "steps": [
+      {"title": "Make the AppImage executable and run it", "body": "Open a terminal in the folder with the downloaded AppImage.", "code": "chmod +x ./Recordly-linux-x64.AppImage\n./Recordly-linux-x64.AppImage"},
+      {"title": "If FUSE is missing", "body": "Install your distribution's FUSE 2 package, or extract and run without FUSE:", "code": "./Recordly-linux-x64.AppImage --appimage-extract-and-run"}
+    ]},
+    {"os": "linux", "label": "Arch Linux / Manjaro (AUR)", "method": "aur", "steps": [
+      {"title": "Install from the AUR", "code": "yay -S recordly-bin"}
+    ]},
+    {"os": "all", "label": "Build from source", "method": "source", "steps": [
+      {"title": "Install build tools", "body": "macOS: Xcode Command Line Tools. Windows: Visual Studio 2022 or Build Tools with the C++ workload and CMake. On Ubuntu or Debian:", "code": "sudo apt install build-essential cmake libx11-dev libxtst-dev libxrandr-dev libxt-dev"},
+      {"title": "Clone and run in development mode", "code": "git clone https://github.com/webadderallorg/Recordly.git\ncd Recordly\nnpm install\nnpm run dev"},
+      {"title": "Build a packaged app", "code": "npm run build"}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Make your first recording", "body": "Launch Recordly, select a screen or window, choose microphone and system-audio options, start recording, then stop to open the editor."}
+  ],
+  "tutorial": {
+    "title": "Record and export a polished demo",
+    "useCase": "You want a short demo video of an app with zooms and a clean background.",
+    "setup": ["Install Recordly", "Open the app you want to demo"],
+    "steps": [
+      {"title": "Record", "body": "Select the window, start recording and walk through the feature. Press Ctrl+Alt+Z (Cmd+Option+Z on macOS) to mark a zoom at the pointer."},
+      {"title": "Edit", "body": "Stop recording to open the editor, accept or adjust zoom suggestions, and trim any unwanted parts."},
+      {"title": "Style the frame", "body": "Pick a wallpaper or gradient, set padding and rounded corners, and add a webcam bubble if you recorded one."},
+      {"title": "Export", "body": "Choose MP4 for video or GIF for a lightweight loop, set the quality and size, then export."}
+    ],
+    "expected": "An MP4 or GIF of your demo with zooms, a smoothed cursor and a styled frame.",
+    "nextSteps": ["Save the project as a .recordly file to edit later", "Customise keyboard shortcuts", "Try speed regions to shorten slow parts"]
+  },
+  "costs": [
+    {"label": "Software", "value": "Free and open source under the GNU AGPLv3 licence.", "tone": "free"}
+  ],
+  "troubleshooting": [
+    {"problem": "The AppImage does nothing when opened from a file manager", "solution": "Run it from a terminal to see the error; if it mentions libfuse.so.2, install the FUSE 2 package or use --appimage-extract-and-run."},
+    {"problem": "macOS says the app cannot be opened", "solution": "Locally built apps may be quarantined; remove the quarantine flag with xattr -rd com.apple.quarantine /Applications/Recordly.app"},
+    {"problem": "Ubuntu 24.04 aborts with a chrome-sandbox error", "solution": "AppArmor is restricting user namespaces. The README recommends a per-app AppArmor profile; --no-sandbox works only as a short-term workaround for a trusted build."}
+  ],
+  "bestFor": ["Product demo videos", "Screen recording with auto-zooms", "GIFs for documentation", "Cross-platform screen capture"],
+  "heroCommands": [{"comment": "Arch Linux", "command": "yay -S recordly-bin"}]
+}

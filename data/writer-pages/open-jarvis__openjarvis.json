@@ -1,0 +1,74 @@
+{
+  "summary": "Framework for running personal AI agents on your own computer with local models, calling the cloud only when needed.",
+  "type": "Framework and CLI tool",
+  "whatItDoes": "OpenJarvis is a local-first framework for personal AI agents. It installs a local model runner and a starter model, then gives you a jarvis command with ready-made agents for chat, research, coding help, scheduled monitoring and a spoken morning briefing.",
+  "problem": "Most personal AI assistants still send everything through someone else's cloud API. OpenJarvis aims to make agents that run on your own device by default.",
+  "whoFor": ["People who want a personal AI assistant that runs locally", "Developers building on-device agents", "Researchers studying the cost and energy use of local AI"],
+  "whyChoose": "The project's stated goal is personal AI that runs locally by default, with evaluations that count energy, latency and dollar cost alongside accuracy, and a learning loop that improves models from your local traces.",
+  "requirements": ["macOS, Linux, WSL2 or Windows", "Python 3.11 or newer (the installer sets up uv and a Python environment for you)", "Node.js 22+ only if you want the browser interface from a source checkout"],
+  "overview": [
+    "OpenJarvis comes from Stanford's Hazy Research and Scaling Intelligence Lab. It describes itself as both a research platform and a production foundation for local AI agents.",
+    "A one-line installer sets up uv, a Python environment, Ollama and a starter model. After that you type jarvis to start chatting, or pick a preset such as deep research, code assistant, scheduled monitor or morning digest.",
+    "Agents can use skills: small packages that teach an agent how to use a tool. You can install skills from public sources, use them from any agent, and optimise them from your own trace history."
+  ],
+  "features": [
+    {"title": "One-command install", "body": "Installers for macOS, Linux, WSL2 and Windows set up uv, Python, Ollama and a starter model."},
+    {"title": "Starter presets", "body": "Switch between chat, deep research, code assistant, scheduled monitor and morning digest setups with one command."},
+    {"title": "Built-in agents", "body": "Eight agents run on demand, on a schedule or continuously, from single-turn chat to a persistent autonomous agent."},
+    {"title": "Skills catalog", "body": "Install skills from Hermes Agent, OpenClaw or any GitHub repo, following the agentskills.io standard."},
+    {"title": "Browser and desktop apps", "body": "Run jarvis gui for a graphical chat in your browser, or download a desktop build from the releases page."},
+    {"title": "Cost-aware evaluation", "body": "Benchmarks treat energy, FLOPs, latency and dollar cost as first-class measures next to accuracy."}
+  ],
+  "strengths": ["Local models by default, cloud only when needed", "Apache 2.0 licence", "Ready-made presets for common jobs", "Backed by published research and a public leaderboard"],
+  "limitations": ["The Rust extension and larger models keep downloading in the background after install", "jarvis gui needs Node.js 22+ and a source checkout; packaged desktop apps come from the releases page", "The morning digest needs you to connect accounts such as Google Drive, Gmail and Calendar"],
+  "useCases": [
+    {"title": "Private everyday chat", "body": "Chat with a local model on your own machine using the chat-simple preset."},
+    {"title": "Daily spoken briefing", "body": "Get a morning digest read aloud from your email, calendar, health data and news."},
+    {"title": "Research across your documents", "body": "Use the deep-research preset for multi-hop answers with citations over indexed docs."},
+    {"title": "Local coding helper", "body": "Use the code-assistant preset for an agent with code execution, file access and a shell."}
+  ],
+  "prerequisites": ["A Mac, Linux PC, WSL2 or Windows machine", "A broadband connection for the first model download", "Node.js 22+ if you want jarvis gui from source"],
+  "supportedOs": ["macOS", "Linux", "Windows"],
+  "install": [
+    {"os": "all", "label": "One-line installer", "method": "script", "steps": [
+      {"title": "Run the installer for your platform", "body": "The README's Installation table has one command for macOS, Linux and WSL2 (a curl script) and one for native Windows (a PowerShell script). It installs uv, the Python environment, Ollama and a starter model in about 3 minutes on broadband. To read the script before it runs, see https://open-jarvis.github.io/OpenJarvis/getting-started/install/"},
+      {"title": "Start OpenJarvis", "body": "Larger models and the Rust extension keep downloading in the background. Prefix the command with uv run, or run source .venv/bin/activate first.", "code": "jarvis"},
+      {"title": "Check the background downloads", "code": "jarvis doctor"}
+    ]},
+    {"os": "all", "label": "Desktop app", "method": "binary", "steps": [
+      {"title": "Download a desktop build", "body": "Get the .exe, .dmg, .deb, .rpm or .AppImage from https://github.com/open-jarvis/OpenJarvis/releases/latest and install it like any other app."}
+    ]},
+    {"os": "all", "label": "From source (contributors)", "method": "source", "steps": [
+      {"title": "Clone the repository", "code": "git clone https://github.com/open-jarvis/OpenJarvis.git\ncd OpenJarvis"},
+      {"title": "Install with uv", "code": "uv sync --extra dev"},
+      {"title": "Run the tests", "code": "uv run pytest tests/ -v"}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Start chatting", "body": "Runs the default chat-simple preset with a local model.", "code": "jarvis"},
+    {"title": "Open the browser interface", "body": "Starts the local API server and frontend and opens the chat in your browser. Needs Node.js 22+ and a source checkout.", "code": "jarvis gui"}
+  ],
+  "tutorial": {
+    "title": "Set up your first morning digest",
+    "useCase": "You want a spoken daily briefing built from your email, calendar and news, generated on your own machine.",
+    "setup": ["Install OpenJarvis with the one-line installer", "Have a Google account ready to connect"],
+    "steps": [
+      {"title": "Switch to the morning digest preset", "body": "On Linux use the morning-digest-linux preset instead.", "code": "jarvis init --preset morning-digest-mac --force"},
+      {"title": "Connect Google", "body": "One sign-in covers Gmail, Calendar and Tasks.", "code": "jarvis connect gdrive"},
+      {"title": "Generate your first briefing", "code": "jarvis digest --fresh"}
+    ],
+    "expected": "OpenJarvis builds a briefing from your connected accounts and plays it as audio.",
+    "nextSteps": ["Try the deep-research or code-assistant presets", "Install a skill with jarvis skill install", "Read the per-preset guides in the documentation"]
+  },
+  "costs": [
+    {"label": "Software", "value": "Free and open source under the Apache 2.0 licence.", "tone": "free"},
+    {"label": "Models", "value": "Runs local models through Ollama on your own hardware by default; any cloud use depends on how you set it up.", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "The jarvis command isn't found", "solution": "Prefix it with uv run, or run source .venv/bin/activate first."},
+    {"problem": "Larger models or features aren't ready yet", "solution": "They keep downloading in the background after install; run jarvis doctor to see their status."}
+  ],
+  "bestFor": ["Local-first personal AI agents", "Private chat with local models", "Spoken daily briefings", "Research on efficient on-device AI"],
+  "heroCommands": [{"comment": "Start chatting after install", "command": "jarvis"}, {"comment": "Check status", "command": "jarvis doctor"}]
+}

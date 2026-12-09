@@ -1,0 +1,73 @@
+{
+  "summary": "Self-hostable studio for generating AI images and videos from one prompt bar, with every finished run kept in a gallery.",
+  "type": "Web app",
+  "whatItDoes": "OpenHiggsfield AI is a browser studio for image and video generation. You type one prompt, pick a model from its catalog, adjust that model's own settings and inputs, and every result lands in a gallery you can reuse, favourite or download.",
+  "problem": "Hosted generation studios lock you into their ecosystem and a subscription. This project gives you a studio you can run and change yourself, using your own platform key.",
+  "whoFor": ["Creators who generate AI images and short videos", "People who already have a platform key and want their own studio", "Developers who want a self-hosted generation front end to customise"],
+  "whyChoose": "The README describes it as a free, open-source and self-hosted alternative to Higgsfield AI: clone it, run it, change it, and generate with your own key.",
+  "requirements": ["Node.js and pnpm", "Your own platform key in id:secret form", "A Vercel Blob read-write token for uploading media inputs"],
+  "overview": [
+    "OpenHiggsfield AI puts image and video generation in one studio. A single composer drives both, and the model you pick decides whether you get an image or a video. The catalog lists 38 models: 8 image and 30 video.",
+    "Each model declares its own settings, such as aspect ratio, resolution, duration, audio and batch size, and the studio shows exactly those. You can attach start frames, end frames, references, video and audio, then follow each run as it renders.",
+    "There is also a hosted version at https://openhiggsfield.ai if you just want to try it in the browser. Self-hosting is a standard Next.js app started with pnpm."
+  ],
+  "features": [
+    {"title": "One composer for image and video", "body": "A single prompt bar handles both; Ctrl or Cmd + Enter submits."},
+    {"title": "Model catalog with per-model settings", "body": "A searchable picker where each model brings its own settings and media inputs."},
+    {"title": "Batch results", "body": "Ask for up to 4 results per press, each filling its own tile in the grid."},
+    {"title": "Gallery with reuse", "body": "Browse Image, Video, Assets and Favorites, and reuse a run to restore its model, settings and prompt."},
+    {"title": "Bulk actions with undo", "body": "Select many tiles to download, favourite or delete them, with 6 seconds to undo a delete."},
+    {"title": "Key kept on the server side", "body": "Your platform key is stored in an httpOnly cookie, and only server actions call the generation API."}
+  ],
+  "strengths": ["Image and video in one studio", "The catalog is the single source of truth, so new models need no studio changes", "Failed, NSFW and canceled runs are recorded with the reason and a retry", "Hosted version available for trying it without installing"],
+  "limitations": ["History is kept in IndexedDB in one browser and capped at 60 records (favourites excepted)", "Result URLs belong to the generation platform, so old history can show gaps", "Uploads need a Vercel Blob token", "GitHub doesn't show a licence file for this repository"],
+  "useCases": [
+    {"title": "Compare models on one prompt", "body": "Run the same prompt through different image or video models and keep the results side by side in the gallery."},
+    {"title": "Animate a still image", "body": "Attach a start frame and optional end frame to a video model that accepts them."},
+    {"title": "Re-render a past run", "body": "Reuse a finished run to bring back its model, settings and prompt, then tweak and generate again."}
+  ],
+  "prerequisites": ["Node.js with pnpm installed", "A platform key (id:secret) for the generation service", "A Vercel Blob read-write token if you want to upload media"],
+  "supportedOs": ["Web"],
+  "install": [
+    {"os": "all", "label": "Run locally with pnpm", "method": "source", "steps": [
+      {"title": "Get the code", "body": "Clone the wide-trace/open-higgsfield repository from GitHub and open its folder in a terminal."},
+      {"title": "Set the environment variables", "body": "Set HF_API_BASE_URL (the generation API origin, server only) and OPEN_HIGGSFIELD_READ_WRITE_TOKEN (your Vercel Blob read-write token)."},
+      {"title": "Install dependencies", "code": "pnpm install"},
+      {"title": "Start the dev server", "body": "The studio opens on http://localhost:3000", "code": "pnpm dev"}
+    ]},
+    {"os": "all", "label": "Production build", "method": "build", "steps": [
+      {"title": "Build the app", "code": "pnpm build"},
+      {"title": "Serve the build", "code": "pnpm start"}
+    ]}
+  ],
+  "environment": [
+    {"name": "HF_API_BASE_URL", "required": true, "description": "The generation API origin. Server only."},
+    {"name": "OPEN_HIGGSFIELD_READ_WRITE_TOKEN", "required": true, "description": "Vercel Blob read-write token, used for uploading media inputs."}
+  ],
+  "firstRun": [
+    {"title": "Add your key", "body": "Open the studio, press Add key, and paste your platform key as id:secret. If no key is set, the key window opens instead of failing silently."}
+  ],
+  "tutorial": {
+    "title": "Generate your first video",
+    "useCase": "You want a short AI video from a text prompt, using your own platform key.",
+    "setup": ["Run the studio with pnpm dev, or open the hosted version", "Add your platform key"],
+    "steps": [
+      {"title": "Pick a video model", "body": "Search the model picker and choose a video model; the settings rail changes to match it."},
+      {"title": "Adjust the settings", "body": "Set aspect ratio, resolution, duration or audio if the model offers them."},
+      {"title": "Write the prompt and submit", "body": "Type your prompt and press Ctrl or Cmd + Enter."},
+      {"title": "Wait for the result", "body": "A placeholder tile appears and the request is polled every 4s until it finishes or fails."}
+    ],
+    "expected": "A finished video tile in the gallery that you can open, download, favourite or reuse.",
+    "nextSteps": ["Try an image model from the same prompt bar", "Attach a start frame to guide a video", "Use selection mode to download several results at once"]
+  },
+  "costs": [
+    {"label": "Studio", "value": "The README calls the studio free and open source with no studio subscription; GitHub doesn't show a licence file.", "tone": "free"},
+    {"label": "Generations", "value": "You generate with your own platform key, so what you pay depends on that platform's pricing.", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "Old results show blank gaps in history", "solution": "Result URLs belong to the generation platform and can expire; favourite results you want to keep and download them."},
+    {"problem": "A run shows as failed", "solution": "Failed, NSFW and canceled runs keep the reason; use the retry to restore the prompt and model."}
+  ],
+  "bestFor": ["AI image and video generation in one place", "Self-hosted generation studio", "Comparing many generation models"],
+  "heroCommands": [{"comment": "Install", "command": "pnpm install"}, {"comment": "Run", "command": "pnpm dev"}]
+}
