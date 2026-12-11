@@ -1,0 +1,80 @@
+{
+  "summary": "Shared team board where coding agents like Claude Code and Codex pick up issues, run on your own machines and hand work back for human review.",
+  "type": "Team workspace for coding agents (web, desktop and self-hosted)",
+  "whatItDoes": "Multica puts your coding agents and your teammates on one board. You assign an issue to an agent the way you would to a colleague; it picks the work up, runs on a machine you control, comments as it goes and moves the issue to review when it is done.",
+  "problem": "Each coding agent usually lives in its own terminal tab and forgets its context when the session ends, so people spend their day re-explaining work and watching over agents. Multica keeps the issue, the run, the decisions and the diff together in one place.",
+  "whoFor": ["Teams that share coding agents and want to control who runs them", "Teams that mix agent tools such as Claude Code, Codex and Cursor", "Organisations that need agents to run on their own machines or a self-hosted server"],
+  "whyChoose": "It does not ship its own model. It drives the agent command-line tools you already have installed and signed in to, so switching providers is a dropdown, and the whole stack can be self-hosted with Docker Compose or Helm.",
+  "requirements": ["At least one supported agent CLI (for example Claude Code, Codex or Cursor) installed and signed in on the machine that runs agents", "Docker, if you self-host the server"],
+  "overview": [
+    "Multica is a team workspace for coding agents. Agents get a name, a provider and a runtime, then show up on the board next to the people on your team.",
+    "There are three ways to use it: the hosted cloud workspace in your browser, a desktop app for macOS, Windows and Linux with a built-in daemon, or a self-hosted server, web app and database on your own infrastructure.",
+    "A small daemon runs on each machine you connect, detects the agent CLIs installed there and runs agent work next to your code. The README lists 31 supported agent CLIs; Gemini CLI is not supported."
+  ],
+  "features": [
+    {"title": "Agents as teammates", "body": "Assign an issue to an agent like a colleague. It takes the task, comments as it works and hands the result back for review."},
+    {"title": "Mix agent tools", "body": "Works with the agent CLIs you already use, including Claude Code, Codex, Cursor, Copilot and OpenCode, side by side in one workspace."},
+    {"title": "Your own runtime", "body": "A daemon on your laptop, build server or cloud machine runs the agents, so code stays on hardware you control."},
+    {"title": "Autopilots", "body": "Run recurring jobs such as standups, audits, triage and reports on a schedule or from a webhook."},
+    {"title": "Execution log and review gates", "body": "Replay every tool call and command a run made, see what it cost, and decide what ships, since work lands in review rather than in main."},
+    {"title": "Self-hosting", "body": "Run the server, web app and database yourself with Docker Compose or Helm, and connect GitHub, GitLab, Gitea or Forgejo."}
+  ],
+  "strengths": ["One board for several agent vendors", "Agents run on machines you control", "Self-hostable, and self-hosting inside your organisation is free under its licence", "Web, desktop and mobile clients plus a CLI and API"],
+  "limitations": ["It does not include a model: you need your own signed-in agent CLIs", "Not a fit for planning-heavy teams: no sprints, cycles or roadmaps", "The iOS app builds from source and is not yet on the App Store", "Licence is Apache 2.0 plus extra conditions on hosted services, commercial embedding and branding"],
+  "useCases": [
+    {"title": "Share an agent pool across a team", "body": "Several people use the same agents, control who can run each one and review what they deliver."},
+    {"title": "Hand issues to agents", "body": "Turn a short issue into a pull request by assigning it to an agent and reviewing the result."},
+    {"title": "Recurring maintenance", "body": "Schedule triage, audits or dependency bumps to run in the background."},
+    {"title": "Keep agents on your own hardware", "body": "Run agents on laptops, build servers or VMs using the tool logins you already pay for."}
+  ],
+  "prerequisites": ["A machine with at least one supported agent CLI installed and signed in", "Docker, for the self-hosted option"],
+  "supportedOs": ["macOS", "Windows", "Linux"],
+  "install": [
+    {"os": "all", "label": "Cloud or desktop app", "method": "docs", "steps": [
+      {"title": "Pick cloud or desktop", "body": "For the hosted workspace, sign up at https://multica.ai with no terminal needed. For the desktop app on macOS, Windows or Linux, download it from https://multica.ai/download. The desktop app registers the computer it runs on as a runtime automatically."}
+    ]},
+    {"os": "all", "label": "Self-host (macOS and Linux)", "method": "script", "steps": [
+      {"title": "Install with the server option", "body": "This pulls the official images from GHCR and needs Docker. Read the script first if you prefer.", "code": "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server"},
+      {"title": "Run the self-host setup", "code": "multica setup self-host"}
+    ]},
+    {"os": "windows", "label": "Self-host (Windows)", "method": "script", "steps": [
+      {"title": "Set the mode to include the server", "code": "$env:MULTICA_MODE=\"with-server\""},
+      {"title": "Run the PowerShell installer", "code": "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex"}
+    ]},
+    {"os": "all", "label": "From source (contributors)", "method": "source", "steps": [
+      {"title": "Install the prerequisites", "body": "Node.js 22, pnpm 10.28.2, Go 1.26.9 and Docker, as listed in the README."},
+      {"title": "Start every service", "body": "This detects your checkout, creates the env file, installs dependencies, sets up the database, runs migrations and starts the services.", "code": "make dev"}
+    ]}
+  ],
+  "environment": [
+    {"name": "DO_NOT_TRACK", "required": false, "description": "Set to 1 on a self-hosted API server to turn off its one anonymous daily deployment snapshot."}
+  ],
+  "firstRun": [
+    {"title": "Connect a computer", "body": "Desktop registers its own computer. On the web, open Team, then Runtimes, click Add runtime, choose Other machine or server, and paste the two commands it shows into a terminal on that machine."},
+    {"title": "Create an agent", "body": "Open Team in the sidebar, click + (New agent), pick the runtime, pick a provider and give the agent a name."}
+  ],
+  "tutorial": {
+    "title": "Hand your first issue to an agent",
+    "useCase": "You want a coding agent on your laptop to pick up a small task from a shared board and return it for review.",
+    "setup": ["Sign up for the cloud workspace or install the desktop app", "Install and sign in to a supported agent CLI such as Claude Code or Codex"],
+    "steps": [
+      {"title": "Connect a runtime", "body": "Use the desktop app, or add your machine from Team, Runtimes, Add runtime on the web."},
+      {"title": "Create the agent", "body": "In Team, click + (New agent), choose the runtime and provider, and name it. You can also let Build with AI generate the configuration from a description."},
+      {"title": "Assign an issue", "body": "File an issue describing the change and set the agent as assignee."},
+      {"title": "Review the result", "body": "Follow its comments and the execution log, then review the work when the issue moves to review."}
+    ],
+    "expected": "The agent picks up the issue, runs it on your machine, comments as it goes and moves the issue to review when it is done.",
+    "nextSteps": ["Set up an Autopilot for a recurring check", "Put agents and people into a Squad", "Read the Quickstart and Tutorial in the Multica docs"]
+  },
+  "costs": [
+    {"label": "Self-hosting", "value": "Free for use inside your organisation under the Multica License.", "tone": "free"},
+    {"label": "Cloud", "value": "Hosted workspace at multica.ai; the README does not list prices.", "tone": "depends"},
+    {"label": "Agents", "value": "You pay for the agent tools and model logins you already use; Multica does not ship a model.", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "The self-host install can't find the selected GHCR image tag", "solution": "If that tag has not been published yet, fall back to make selfhost-build from a checkout."},
+    {"problem": "An agent provider doesn't show up for a runtime", "solution": "The machine needs a supported agent CLI installed and signed in; the daemon detects the CLIs on that machine."}
+  ],
+  "bestFor": ["Teams running several coding agents", "Assigning issues to AI agents", "Self-hosted agent workflows", "Recurring automated engineering chores"],
+  "heroCommands": [{"comment": "Self-host on macOS or Linux", "command": "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server"}, {"command": "multica setup self-host"}]
+}

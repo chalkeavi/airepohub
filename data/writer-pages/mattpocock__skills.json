@@ -1,0 +1,76 @@
+{
+  "summary": "Matt Pocock's small, composable agent skills for real engineering work: planning interviews, specs, test-driven development, debugging and code review.",
+  "type": "Coding-agent skills collection",
+  "whatItDoes": "A set of skills you add to a coding agent such as Claude Code, Codex, Copilot or Gemini CLI. Each skill is a slash command or a discipline the agent can reach for, covering steps like interviewing you about a plan, writing a spec, breaking it into tickets, test-driven development, diagnosing bugs and reviewing code.",
+  "problem": "Agents often build the wrong thing, write too much, ship code that doesn't work, or grow a codebase into a tangle. These skills target those failure modes with alignment interviews, a shared project glossary, tight feedback loops and attention to code design.",
+  "whoFor": ["Developers who use coding agents on real applications", "Engineers who want lightweight process they can adapt", "Teams that want agents to follow test-driven development and code review"],
+  "whyChoose": "The skills are meant to be small, easy to adapt and composable, and they work with any model. Unlike larger frameworks that own the whole process, you pick the pieces you need and edit them.",
+  "requirements": ["A coding agent such as Claude Code, Codex, GitHub Copilot, Gemini CLI, Cursor or OpenCode", "Node.js for the npx installer, if you use the editable-files route"],
+  "overview": [
+    "The skills are split by who can call them. User-invoked skills run only when you type them, such as /grill-me, and orchestrate a flow. Model-invoked skills can also be picked up by the agent on its own, such as tdd or diagnosing-bugs.",
+    "Engineering skills cover the code side: grill-with-docs, to-spec, to-tickets, implement, tdd, diagnosing-bugs, code-review and improve-codebase-architecture. Productivity skills include grill-me, handoff, teach and wait-what.",
+    "You install them either as a plugin that updates itself, or as editable files copied into your project with skills.sh. The README says to pick one per agent, because installing both gives you every skill twice."
+  ],
+  "features": [
+    {"title": "Grilling sessions", "body": "/grill-me and /grill-with-docs have the agent interview you about a change until the plan is clear, before any code is written."},
+    {"title": "Shared project language", "body": "grill-with-docs builds a GLOSSARY.md and ADRs so agents use the same terms as your team and write more concisely."},
+    {"title": "Test-driven development", "body": "The tdd skill drives a red-green-refactor loop, one vertical slice at a time."},
+    {"title": "Bug diagnosis loop", "body": "diagnosing-bugs builds a feedback loop that reproduces the bug, then minimises, hypothesises, instruments, fixes and adds a regression test."},
+    {"title": "Spec to tickets to code", "body": "to-spec, to-tickets, implement and implement-spec turn a conversation into a spec, tracer-bullet tickets and finished work."},
+    {"title": "Architecture review", "body": "improve-codebase-architecture surveys a codebase for deepening opportunities and presents them as an HTML report."}
+  ],
+  "strengths": ["Works with many coding agents", "Small skills you can read and edit", "MIT licence", "Clear split between user-invoked and model-invoked skills"],
+  "limitations": ["Run /setup-matt-pocock-skills once per repo before the engineering skills", "Installing both the plugin and the skills.sh copy duplicates every skill", "Gemini CLI and skills.sh installs need manual updates"],
+  "useCases": [
+    {"title": "Align before building", "body": "Run /grill-me so the agent asks detailed questions about what you want before it starts."},
+    {"title": "Build features with tests first", "body": "Use the tdd skill so the agent writes a failing test, then makes it pass."},
+    {"title": "Track down a hard bug", "body": "Use diagnosing-bugs for a disciplined loop that ends with a regression test."},
+    {"title": "Plan large work", "body": "Use wayfinder or to-tickets to break big work into tickets on your issue tracker."}
+  ],
+  "prerequisites": ["A supported coding agent installed", "An issue tracker choice (GitHub, GitLab, local files or another) for the setup step"],
+  "supportedOs": ["macOS", "Linux", "Windows"],
+  "install": [
+    {"os": "all", "label": "Claude Code plugin", "method": "plugin", "steps": [
+      {"title": "Install the plugin", "body": "Updates itself by default.", "code": "claude plugin install mattpocock-skills@claude-plugins-official"}
+    ]},
+    {"os": "all", "label": "Codex plugin", "method": "plugin", "steps": [
+      {"title": "Add the marketplace and install", "body": "Updates itself at startup.", "code": "codex plugin marketplace add mattpocock/skills\ncodex plugin add mattpocock-skills@mattpocock"}
+    ]},
+    {"os": "all", "label": "GitHub Copilot plugin", "method": "plugin", "steps": [
+      {"title": "Add the marketplace and install", "body": "Then follow the README to add the marketplace to ~/.copilot/settings.json once. In VS Code, run Chat: Install Plugin From Source instead.", "code": "copilot plugin marketplace add mattpocock/skills\ncopilot plugin install mattpocock-skills@mattpocock"}
+    ]},
+    {"os": "all", "label": "Gemini CLI", "method": "cli", "steps": [
+      {"title": "Install both skill sets", "body": "Re-run both commands to update.", "code": "gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering\ngemini skills install https://github.com/mattpocock/skills.git --path skills/productivity"}
+    ]},
+    {"os": "all", "label": "Any other agent (editable files)", "method": "npm", "steps": [
+      {"title": "Copy the skills into your project", "body": "Pass -a with your agent (for example cursor, opencode, devin, windsurf, amp or pi), or leave it out to choose. Include setup-matt-pocock-skills when asked. Update later with npx skills@latest update.", "code": "npx skills@latest add mattpocock/skills -a <agent>"}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Run the setup skill once per repo", "body": "It asks which issue tracker you use, which triage labels you apply and where to save docs.", "code": "/setup-matt-pocock-skills"}
+  ],
+  "tutorial": {
+    "title": "Plan a change with a grilling session",
+    "useCase": "You have a feature in mind and want the agent to understand it fully before writing code.",
+    "setup": ["Install the skills for your agent", "Run /setup-matt-pocock-skills in the repo"],
+    "steps": [
+      {"title": "Start the grilling session", "body": "Describe the change. The agent interviews you, sharpens terms and updates GLOSSARY.md and ADRs as it goes.", "code": "/grill-with-docs"},
+      {"title": "Turn the conversation into a spec", "body": "Publishes a spec to your issue tracker from what you've discussed.", "code": "/to-spec"},
+      {"title": "Break it into tickets", "code": "/to-tickets"},
+      {"title": "Build it", "body": "Implements the work, using /tdd at agreed points and finishing with /code-review.", "code": "/implement"}
+    ],
+    "expected": "A spec and tickets on your tracker, then code built test-first and reviewed before commit.",
+    "nextSteps": ["Run /improve-codebase-architecture every few days", "Use /handoff to pass work to another agent session", "Ask /ask-matt which skill fits a situation"]
+  },
+  "costs": [
+    {"label": "Skills", "value": "Free and open source under the MIT licence.", "tone": "free"},
+    {"label": "Agent", "value": "You need your own coding agent and model access.", "tone": "depends"}
+  ],
+  "troubleshooting": [
+    {"problem": "Every skill shows up twice", "solution": "You installed both the plugin and the skills.sh copy; keep one per agent."},
+    {"problem": "Engineering skills don't know your issue tracker or labels", "solution": "Run /setup-matt-pocock-skills once in that repo."}
+  ],
+  "bestFor": ["Disciplined AI-assisted engineering", "Test-driven development with agents", "Planning and spec writing with agents", "Teams using several coding agents"],
+  "heroCommands": [{"comment": "Claude Code", "command": "claude plugin install mattpocock-skills@claude-plugins-official"}, {"comment": "Any other agent", "command": "npx skills@latest add mattpocock/skills -a <agent>"}]
+}

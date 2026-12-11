@@ -1,0 +1,65 @@
+{
+  "summary": "Anthropic's public repository of Agent Skills for Claude, with example skills, the document skills behind Claude's file features, and the skills spec.",
+  "type": "Agent skills collection and specification",
+  "whatItDoes": "This repository holds Anthropic's own skills for Claude: folders of instructions, scripts and resources that Claude loads when a task needs them. It includes creative, technical and enterprise examples, the document skills for Word, PDF, PowerPoint and Excel files, the Agent Skills specification and a template for writing your own.",
+  "problem": "Teaching Claude a repeatable way to do a specialised task, such as following brand guidelines or filling a PDF form, is hard to do with prompts alone. Skills package that know-how so Claude can load it on demand.",
+  "whoFor": ["Claude Code users who want ready-made skills", "Developers writing their own skills who want working examples", "Teams building on the Claude API who want pre-built or custom skills"],
+  "whyChoose": "It is Anthropic's own reference set, including the document skills that power Claude's document capabilities, so it shows the patterns used in a production AI application.",
+  "requirements": ["Claude Code for the plugin install, or a paid Claude.ai plan, or Claude API access"],
+  "overview": [
+    "Each skill is a self-contained folder with a SKILL.md file. The file has YAML frontmatter with a name and a description, followed by the instructions Claude follows when the skill is active.",
+    "The repository has three parts: ./skills with example skills for creative and design work, development and technical tasks, enterprise and communication, and document skills; ./spec with the Agent Skills specification; and ./template with a skill template.",
+    "Anthropic notes the skills are for demonstration and education. What Claude does in its own products may differ, so test skills in your own environment before relying on them."
+  ],
+  "features": [
+    {"title": "Document skills", "body": "The docx, pdf, pptx and xlsx skills that power Claude's document creation and editing, published as references."},
+    {"title": "Example skills", "body": "Skills covering art, music, design, testing web apps, MCP server generation, communications and branding."},
+    {"title": "Claude Code plugin marketplace", "body": "Register the repository as a marketplace and install the document-skills or example-skills plugin."},
+    {"title": "Skill template", "body": "A template-skill folder to start your own skill from."},
+    {"title": "Agent Skills spec", "body": "The specification for the Agent Skills standard lives in the spec folder."}
+  ],
+  "strengths": ["Official reference skills from Anthropic", "Many skills are Apache 2.0", "Works in Claude Code, Claude.ai and the Claude API", "Simple format: a folder with one SKILL.md"],
+  "limitations": ["Provided for demonstration and education; behaviour in Claude may differ", "Not every skill is under the same licence; check each skill folder", "Claude.ai use of these example skills is for paid plans"],
+  "useCases": [
+    {"title": "Work with Office and PDF files", "body": "Install document-skills and ask Claude Code to, for example, extract the form fields from a PDF."},
+    {"title": "Learn to write skills", "body": "Read the example skills and start from the template-skill folder."},
+    {"title": "Add skills to API apps", "body": "Use Anthropic's pre-built skills or upload custom ones through the Claude API."}
+  ],
+  "prerequisites": ["Claude Code, a paid Claude.ai plan, or Claude API access"],
+  "supportedOs": ["macOS", "Linux", "Windows"],
+  "install": [
+    {"os": "all", "label": "Claude Code plugin", "method": "plugin", "steps": [
+      {"title": "Register the marketplace", "body": "Run this inside Claude Code.", "code": "/plugin marketplace add anthropics/skills"},
+      {"title": "Install a skill set", "body": "Install document-skills, example-skills or both. You can also choose Browse and install plugins, then anthropic-agent-skills, then a set, then Install now.", "code": "/plugin install document-skills@anthropic-agent-skills\n/plugin install example-skills@anthropic-agent-skills"}
+    ]},
+    {"os": "all", "label": "Claude.ai and Claude API", "method": "docs", "steps": [
+      {"title": "Follow the official guides", "body": "The example skills are already available on paid Claude.ai plans; custom skills can be uploaded as described in Using skills in Claude. For the API, see the Skills API Quickstart linked from the README."}
+    ]}
+  ],
+  "environment": [],
+  "firstRun": [
+    {"title": "Use a skill by mentioning it", "body": "After installing document-skills, ask Claude Code something like: use the PDF skill to extract the form fields from a file in your project."}
+  ],
+  "tutorial": {
+    "title": "Create your first skill",
+    "useCase": "You want Claude to follow your own repeatable process for a task.",
+    "setup": ["A copy of the template-skill folder from this repository"],
+    "steps": [
+      {"title": "Make a folder for the skill", "body": "Each skill is its own folder containing a SKILL.md file."},
+      {"title": "Write the frontmatter", "body": "Add name (lowercase, hyphens for spaces) and description (what the skill does and when to use it). These are the only two required fields."},
+      {"title": "Write the instructions", "body": "Below the frontmatter, add the instructions, examples and guidelines Claude should follow when the skill is active."},
+      {"title": "Install and test it", "body": "Upload it in Claude.ai or use it in Claude Code, then test it in your own environment before relying on it."}
+    ],
+    "expected": "Claude loads your skill when a task matches its description and follows its instructions.",
+    "nextSteps": ["Read the example skills for patterns", "Read the Agent Skills specification in the spec folder", "Read How to create custom skills on the Claude support site"]
+  },
+  "costs": [
+    {"label": "Skills", "value": "Many are open source under Apache 2.0; check each skill's folder.", "tone": "free"},
+    {"label": "Claude", "value": "Needs Claude Code, a paid Claude.ai plan or Claude API usage.", "tone": "paid"}
+  ],
+  "troubleshooting": [
+    {"problem": "A skill behaves differently from Claude's built-in feature", "solution": "These skills are demonstrations; implementations in Claude may differ. Test in your own environment."}
+  ],
+  "bestFor": ["Official Claude skill examples", "Document skills for Claude Code", "Learning to write Agent Skills"],
+  "heroCommands": [{"comment": "Inside Claude Code", "command": "/plugin marketplace add anthropics/skills"}, {"command": "/plugin install document-skills@anthropic-agent-skills"}]
+}
