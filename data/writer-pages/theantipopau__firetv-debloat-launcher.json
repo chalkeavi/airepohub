@@ -1,0 +1,229 @@
+{
+  "summary": "Ad-free Apple TV-style home screen and reversible debloat scripts for Amazon Fire TV, with ready prompts for Claude Code or Codex to do the setup.",
+  "type": "Android launcher + AI agent prompts",
+  "whatItDoes": "Fire TV Debloat Launcher puts a clean, ad-free home screen in front of Amazon's own on a Fire TV, and adds a reversible script that disables Amazon's shopping, ad-ID and content-recognition packages. It needs no account and no cloud. The repo also ships ready-made prompts so a coding agent such as Claude Code or Codex can build, install and set it up for you.",
+  "problem": "Amazon's Fire TV home screen is full of ads and sponsored rows, and the stock screensaver is ad-supported too. Amazon's home can't be removed, so this project puts its own launcher in front of it, catches the Home button, and gives you scripts to switch off the ad and tracking packages, all undoable.",
+  "whoFor": [
+    "Fire TV Stick 4K Max and Fire TV Cube owners tired of ads on the home screen",
+    "Claude Code, Codex or Cursor users who want an AI agent to handle a real device setup",
+    "Home Assistant users who want weather, energy and doorbell alerts on the TV",
+    "Plex and TiviMate users who want what's new and what's on right now on the home screen"
+  ],
+  "whyChoose": "It is tested on a Fire TV Cube (3rd gen) and a Fire TV Stick 4K Max, everything it changes can be undone with one script, alert cards can only be sent from a shell or ADB so other apps can't spoof them, and the README lists its limits plainly. It is a fork of tv-home, ported to Fire OS, under the MIT licence.",
+  "requirements": [
+    "An Amazon Fire TV on Fire OS 7 (not tested on Fire OS 8 or Vega OS)",
+    "ADB debugging turned on in the TV's Developer Options",
+    "JDK 17 and the Android SDK with build-tools 34 to build the APK",
+    "A coding agent such as Claude Code for the prompt route (optional)"
+  ],
+  "overview": [
+    "Fire TV Debloat Launcher is a home screen app for Amazon Fire TV, forked from tv-home and ported to Fire OS. It shows a greeting, the clock and a few short lines over a slow-zoom landscape slideshow, one glass dock of your main apps, and every other app behind All apps.",
+    "Fire OS sends the remote's Home press to Amazon first, so the launcher adds a Home-key service and a cover screen that looks like the launcher and hides Amazon's home for about 4 seconds until the launcher opens. The installers grant the permissions it needs, set it as the home activity, switch on that service and reboot the TV, because Fire OS only re-attaches the service at boot.",
+    "A separate debloat script disables Amazon shopping, ad-ID and content-recognition packages, limits ad tracking and speeds up animations. Another script undoes everything. The docs also list ad hosts to block in Pi-hole or AdGuard, since banners on Amazon's own screen come from Amazon's servers.",
+    "The AI angle is the setup: docs/AI-PROMPTS.md holds copy-and-paste prompts for Claude Code, Codex, Cursor or any agent that can run shell commands. They cover installing the launcher, customising the dock and wallpapers, linking Home Assistant, and creating doorbell, camera and bin-night alerts, with rules to never print secrets and to ask before anything hard to undo. The launcher itself has no AI features."
+  ],
+  "features": [
+    {
+      "title": "Prompts for AI coding agents",
+      "body": "docs/AI-PROMPTS.md has ready prompts for Claude Code, Codex or Cursor to install the launcher, customise it, link Home Assistant and set up alerts, each with built-in safety rules."
+    },
+    {
+      "title": "Apple TV-style home",
+      "body": "Greeting, clock and short lines over a landscape slideshow, a glass dock of your main apps, and All apps for the rest. Hold OK on any app to move, hide, inspect or uninstall it."
+    },
+    {
+      "title": "Home button takes you here",
+      "body": "A Home-key service and a cover screen hide Amazon's home while Fire OS holds other apps back, then the launcher opens."
+    },
+    {
+      "title": "Reversible debloat",
+      "body": "tools/firetv-tune.sh disables Amazon shopping, ad-ID and content-recognition packages and limits ad tracking. tools/firetv-undo.sh reverses everything."
+    },
+    {
+      "title": "Live TV and Plex cards",
+      "body": "Two rotating cards above the dock show what is on TiviMate now, read from your XMLTV guide, and the newest films and episodes on Plex."
+    },
+    {
+      "title": "Alerts and Home Assistant",
+      "body": "Alert cards for the doorbell, bins or timers appear over whatever is playing. An optional Home Assistant link adds weather, solar, battery and Continue Watching."
+    }
+  ],
+  "strengths": [
+    "Everything it changes can be undone with one script",
+    "Ready prompts let a coding agent do the whole setup",
+    "Tested on a Fire TV Cube and a Fire TV Stick 4K Max",
+    "No ads, no account, no cloud",
+    "Honest list of limits in the README",
+    "MIT licensed"
+  ],
+  "limitations": [
+    "Amazon's own home screen can't be removed; this sits in front of it",
+    "There is a short cover screen, about 4 seconds, after pressing Home",
+    "Not tested on Fire OS 8 or Vega OS devices",
+    "Continue Watching comes from Plex only, since Netflix doesn't share watch history",
+    "No voice button in the launcher; the mic is still handled by Amazon",
+    "The AI part is the agent doing the setup; the launcher itself has no AI features",
+    "Unofficial and not affiliated with Amazon; you use it at your own risk"
+  ],
+  "useCases": [
+    {
+      "title": "Remove ads from a Fire TV home",
+      "body": "Replace the sponsored rows with a plain dock of the apps you actually use, and switch off Amazon's ad and tracking packages."
+    },
+    {
+      "title": "Let an AI agent set up your TV",
+      "body": "Paste the install prompt into Claude Code or Codex inside the cloned repo and let it build the APK, install it over ADB and check each step with you."
+    },
+    {
+      "title": "Smart-home dashboard on the TV",
+      "body": "Link Home Assistant to show weather, solar and battery at a glance, and get doorbell or bin-night alerts over whatever you are watching."
+    }
+  ],
+  "prerequisites": [
+    "On the TV: Settings > My Fire TV > About, press OK on the device name 7 times, then Developer Options > turn on ADB debugging",
+    "JDK 17 and the Android SDK with build-tools 34 (no Gradle needed)",
+    "Python, plus adb on your PC unless you use the Python installer",
+    "For the agent route: Claude Code, Codex, Cursor or another agent that can run shell commands"
+  ],
+  "supportedOs": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "install": [
+    {
+      "os": "all",
+      "label": "With Claude Code or another AI agent",
+      "method": "agent",
+      "steps": [
+        {
+          "title": "Turn on ADB debugging on the Fire TV",
+          "body": "Settings > My Fire TV > About, press OK on the device name 7 times, then Developer Options > turn on ADB debugging. Note the TV's IP address."
+        },
+        {
+          "title": "Clone the repo and open your agent inside it",
+          "body": "Clone this repository with git and start Claude Code, Codex or Cursor in that folder, so the agent can read FIRETV.md and run the included scripts."
+        },
+        {
+          "title": "Paste the install prompt",
+          "body": "Copy prompt 1 from docs/AI-PROMPTS.md, fill in your Fire TV model and IP, and paste it in. It has the agent check for adb, build the APK, run the installer and confirm the launcher opens, and tells it not to run the debloat script until you confirm."
+        },
+        {
+          "title": "Accept the prompt on the TV",
+          "body": "Accept the on-TV debugging prompt the first time it appears, then press Home on the remote when the agent asks."
+        }
+      ]
+    },
+    {
+      "os": "all",
+      "label": "By hand with the scripts",
+      "method": "source",
+      "steps": [
+        {
+          "title": "Turn on ADB debugging on the Fire TV",
+          "body": "Settings > My Fire TV > About, press OK on the device name 7 times, then Developer Options > turn on ADB debugging."
+        },
+        {
+          "title": "Build the APK",
+          "body": "Needs JDK 17 and the Android SDK with build-tools 34. On Windows this writes launcher/out/tvhome.apk; on macOS or Linux the shell script writes launcher/build/tvhome.apk.",
+          "code": "# Windows\npython launcher/build_win.py\n# macOS / Linux\nlauncher/build-and-install.sh --build"
+        },
+        {
+          "title": "Install it on the TV",
+          "body": "Use the first line if you have adb on your PC, or the Python installer if you don't (it needs its requirements installed first). Point either at the APK you built. Accept the on-TV debugging prompt the first time. The installer sets the launcher as home, switches on the Home-key service and reboots the TV.",
+          "code": "tools/firetv-install.sh <tv-ip> launcher/out/tvhome.apk\npip install -r tools/requirements.txt\npython tools/install-tv.py launcher/out/tvhome.apk --host <tv-ip>"
+        },
+        {
+          "title": "Optional: clean up ads and bloat",
+          "code": "tools/firetv-tune.sh <tv-ip>"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "firstRun": [
+    {
+      "title": "Press Home on the remote",
+      "body": "After the TV reboots, press Home. A cover screen shows briefly, then the launcher opens with the clock, the dock and a landscape slideshow."
+    },
+    {
+      "title": "Undo everything if needed",
+      "body": "One script reverses the install and the debloat.",
+      "code": "tools/firetv-undo.sh <tv-ip>"
+    }
+  ],
+  "tutorial": {
+    "title": "Rearrange your dock without rebuilding",
+    "useCase": "The launcher is installed and you want different apps in the main row.",
+    "setup": [
+      "The launcher installed and set as home",
+      "The Fire TV remote"
+    ],
+    "steps": [
+      {
+        "title": "Open All apps",
+        "body": "Press Home, then move to All apps to see every app that isn't in the dock."
+      },
+      {
+        "title": "Hold OK on an app",
+        "body": "Hold OK on the app you want and choose to add it to the main row. The same menu lets you move it, hide it, open its info or uninstall it."
+      },
+      {
+        "title": "Tidy the dock",
+        "body": "Hold OK on any dock app you don't use and hide it or move it along the row."
+      }
+    ],
+    "expected": "The dock shows your chosen apps in your chosen order, with no rebuild or reinstall.",
+    "nextSteps": [
+      "Set your name, family name, app order and wallpapers in a profile (see FIRETV.md)",
+      "Block Amazon's ad hosts in Pi-hole or AdGuard using docs/DEBLOAT.md",
+      "Link Home Assistant with prompt 3 in docs/AI-PROMPTS.md"
+    ]
+  },
+  "costs": [
+    {
+      "label": "Software",
+      "value": "Free and open source under the MIT licence. The Inter typeface and wallpapers keep their own licences.",
+      "tone": "free"
+    },
+    {
+      "label": "AI agent route",
+      "value": "Optional. Needs a coding agent such as Claude Code or Codex, which may be paid. The manual scripts need no AI.",
+      "tone": "depends"
+    }
+  ],
+  "troubleshooting": [
+    {
+      "problem": "Amazon's home screen shows for a few seconds after pressing Home",
+      "solution": "Expected. The remote's Home press reaches Amazon first, so a cover screen shows for about 4 seconds before the launcher appears."
+    },
+    {
+      "problem": "Home doesn't open the launcher right after installing",
+      "solution": "Fire OS only re-attaches the Home-key service at boot, so the installer reboots the TV. Let the reboot finish, then press Home."
+    },
+    {
+      "problem": "Ad banners still appear on Amazon's own screen",
+      "solution": "Those come from Amazon's servers. Block the hosts listed in docs/DEBLOAT.md in Pi-hole or AdGuard."
+    },
+    {
+      "problem": "Netflix shows don't appear in Continue Watching",
+      "solution": "Netflix doesn't share watch history, so Continue Watching comes from Plex only."
+    },
+    {
+      "problem": "No voice button in the launcher",
+      "solution": "The mic button is handled by Amazon and still works from the remote."
+    }
+  ],
+  "bestFor": [
+    "Ad-free Fire TV home screen",
+    "Debloating Amazon Fire TV",
+    "AI agent home projects",
+    "Home Assistant on the TV"
+  ],
+  "heroCommands": [
+    {
+      "comment": "Install the APK you built on the Fire TV",
+      "command": "tools/firetv-install.sh <tv-ip> launcher/out/tvhome.apk"
+    }
+  ]
+}
