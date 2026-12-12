@@ -1,0 +1,231 @@
+{
+  "summary": "Hand Claude Code one prompt to debloat a slow Android TV over Wi-Fi and install a clean Apple TV-style home screen.",
+  "type": "Claude Code project",
+  "whatItDoes": "tv-home cleans up a slow, ad-filled Android TV or Google TV over your Wi-Fi. It disables the maker's ads, telemetry and junk apps (reversibly, never uninstalling) and installs a small Apple TV-style home screen with a dock of your favourite apps and rotating nature wallpapers. You can hand the whole job to Claude Code with one prompt, or run the included scripts yourself.",
+  "problem": "Many budget Android TVs ship with sponsored home screens and background apps that eat memory and make the TV sluggish. Cleaning them up by hand over ADB is fiddly and easy to get wrong. tv-home gives you a tested prompt for a coding agent plus scripts and a launcher, so the cleanup is guided, checked with screenshots and fully undoable.",
+  "whoFor": [
+    "People with a slow or ad-heavy Android TV or Google TV",
+    "Claude Code users who want a practical home project for an AI coding agent",
+    "Tinkerers comfortable turning on developer options and USB debugging",
+    "Anyone who wants a minimal, ad-free TV home screen"
+  ],
+  "whyChoose": "The README describes a real result on a 2 GB TCL Google TV: 25 bloat apps disabled and the home screen's memory use cut from 192 MB to 83 MB. Everything is reversible, the launcher has no network access or background services, and the code is MIT licensed.",
+  "requirements": [
+    "An Android TV or Google TV (not Samsung Tizen, LG webOS or Fire TV)",
+    "USB debugging turned on in the TV's developer options",
+    "A computer on the same Wi-Fi as the TV",
+    "Claude Code for the one-prompt route, or macOS for the manual scripts"
+  ],
+  "overview": [
+    "tv-home is a small toolkit for taking back control of an Android TV. Its main route is AI-driven: you turn on USB debugging on the TV, clone the repo, open Claude Code inside it and paste a short prompt. Claude Code then finds the TV on your Wi-Fi, connects over ADB, asks which apps you use, disables the junk, builds and installs the launcher, checks each step with screenshots from the TV and gives you a restore script.",
+    "If you prefer to do it yourself, the repo has the same pieces as scripts: a pure-Python ADB client (tools/tv.py), a script that finds Android TVs on your network, scripts to apply or undo a debloat list, and a launcher you build with the plain Android SDK tools and install over Wi-Fi.",
+    "The launcher shows a clock, greeting and date, quick pills for Inputs, Wi-Fi and Settings, a dock of your favourite apps and a grid of every other app. Twelve nature photos from Wikimedia Commons crossfade every 10 minutes. The whole launcher is 4.7 MB including the wallpapers.",
+    "The README also lists the gotchas the author hit, such as macOS blocking the adb binary on the local network and Google TV's setup app hijacking the Home button, and how the scripts work around them."
+  ],
+  "features": [
+    {
+      "title": "One prompt for Claude Code",
+      "body": "PROMPT.md holds a short prompt that asks Claude Code to find the TV, debloat it reversibly, build the launcher and give you a restore script. Running it inside the cloned repo lets the agent reuse the scripts instead of writing them from scratch."
+    },
+    {
+      "title": "Reversible debloat",
+      "body": "Packages are disabled, never uninstalled. tools/disable.sh applies a debloat list and tools/restore.sh undoes it with the same list."
+    },
+    {
+      "title": "Apple TV-style launcher",
+      "body": "Clock, greeting, frosted pills for Inputs, Wi-Fi and Settings, a dock of favourite apps with a glow coloured from the focused app's banner, and a full app grid on Down."
+    },
+    {
+      "title": "Rotating nature wallpapers",
+      "body": "Twelve 1920×1080 photos crossfade every 10 minutes behind a scrim so text stays readable. You can swap in your own."
+    },
+    {
+      "title": "Pure-Python ADB client",
+      "body": "tools/tv.py uses the adb-shell Python package for shell commands, batches, screenshots and chunked APK pushes, which avoids macOS blocking the adb binary."
+    },
+    {
+      "title": "Find the TV on your Wi-Fi",
+      "body": "tools/find-tv.sh scans your local network for TVs with ADB open and saves the first one it finds."
+    },
+    {
+      "title": "Type from your laptop",
+      "body": "tools/type.sh types into the TV's on-screen keyboard from your computer, with a hidden prompt for passwords."
+    }
+  ],
+  "strengths": [
+    "Fully reversible: nothing is uninstalled",
+    "Launcher has no network access and no background services",
+    "Ready-made prompt for Claude Code or any coding agent",
+    "Documents real gotchas and their fixes",
+    "MIT licensed code"
+  ],
+  "limitations": [
+    "The manual scripts are written for macOS (Homebrew, JDK 17, Android command-line tools)",
+    "Tested on one TV so far: a TCL Google TV on Android 11",
+    "Does not work on Samsung (Tizen), LG (webOS) or Fire TV",
+    "The AI part is the coding agent doing the setup; the launcher itself has no AI features",
+    "You need to be comfortable enabling developer options and USB debugging on your TV"
+  ],
+  "useCases": [
+    {
+      "title": "Speed up a budget smart TV",
+      "body": "Disable the manufacturer's ads, telemetry and preinstalled junk to free memory and make the TV feel faster."
+    },
+    {
+      "title": "Ad-free home screen",
+      "body": "Replace a sponsored Google TV home with a clean dock of only the apps you actually use."
+    },
+    {
+      "title": "Try an AI coding agent on real hardware",
+      "body": "Give Claude Code a concrete job: find a device on your network, change it safely, verify with screenshots and leave you a restore script."
+    }
+  ],
+  "prerequisites": [
+    "On the TV: Settings → System → About → press OK on Build 7 times, then turn on USB debugging in Developer options",
+    "Keep the TV on and on the same Wi-Fi as your computer",
+    "For the Claude Code route: Claude Code installed",
+    "For the manual route: macOS with Homebrew"
+  ],
+  "supportedOs": [
+    "macOS"
+  ],
+  "install": [
+    {
+      "os": "all",
+      "label": "With Claude Code (easiest)",
+      "method": "agent",
+      "steps": [
+        {
+          "title": "Turn on USB debugging on the TV",
+          "body": "Settings → System → About → press OK on Build 7 times → back → Developer options → turn on USB debugging. Keep the TV on, on the same Wi-Fi as your computer."
+        },
+        {
+          "title": "Clone the repo and open Claude Code inside it",
+          "body": "Clone this repository with git, then start Claude Code in that folder. Running it inside the repo lets it reuse the launcher and scripts instead of writing them from scratch."
+        },
+        {
+          "title": "Paste the prompt",
+          "body": "Copy the prompt from PROMPT.md in the repo into Claude Code. It asks the agent to find the TV, debloat it reversibly after checking with you, back up first, install the launcher, check every step with screenshots and give you a restore script."
+        },
+        {
+          "title": "Answer the questions",
+          "body": "Accept \"Allow USB debugging?\" on the TV when it appears, then tell Claude Code which apps you use, which go in the dock and whether you want wallpapers."
+        }
+      ]
+    },
+    {
+      "os": "macos",
+      "label": "By hand with the scripts (macOS)",
+      "method": "source",
+      "steps": [
+        {
+          "title": "Clone the repo",
+          "body": "Clone this repository with git and open a terminal in the tv-home folder."
+        },
+        {
+          "title": "One-time setup",
+          "body": "Installs the Python ADB client, JDK 17 and the Android SDK pieces the launcher build needs (this accepts Google's Android SDK licence).",
+          "code": "./setup.sh"
+        },
+        {
+          "title": "Find the TV and check it",
+          "code": "tools/find-tv.sh\ntools/venv/bin/python -I tools/tv.py --probe"
+        },
+        {
+          "title": "Disable the bloat",
+          "body": "Use the example list for the TCL Google TV, or your own list (see examples/).",
+          "code": "tools/disable.sh examples/tcl-google-tv-g07/debloat.txt"
+        },
+        {
+          "title": "Build and install the launcher",
+          "code": "launcher/build-and-install.sh"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "firstRun": [
+    {
+      "title": "Press Home on the remote",
+      "body": "After the launcher installs, press Home. You should see the clock, the dock of your apps and a nature wallpaper. Test the Home button from inside an app too."
+    },
+    {
+      "title": "Undo everything if needed",
+      "body": "Run tools/restore.sh with the same debloat list you used with tools/disable.sh. It re-enables everything, including the Google TV setup app."
+    }
+  ],
+  "tutorial": {
+    "title": "Change the apps in your dock",
+    "useCase": "You've installed the launcher and want different favourite apps in the dock.",
+    "setup": [
+      "tv-home cloned and set up with ./setup.sh",
+      "The TV reachable over Wi-Fi with USB debugging on"
+    ],
+    "steps": [
+      {
+        "title": "Edit the config",
+        "body": "Open launcher/res/values/config.xml. It lists the dock apps, hidden apps, the Live TV app and the number of grid columns."
+      },
+      {
+        "title": "Rebuild and reinstall",
+        "code": "launcher/build-and-install.sh"
+      },
+      {
+        "title": "Check on the TV",
+        "body": "Press Home on the remote and move through the dock. Press Down to see every other app in the grid."
+      }
+    ],
+    "expected": "The launcher reopens with your new dock apps in place.",
+    "nextSteps": [
+      "Swap the wallpapers in launcher/assets/wallpapers/ (1920×1080 JPEGs)",
+      "Add a debloat list for your TV model to examples/",
+      "Use tools/type.sh to type passwords into the TV from your laptop"
+    ]
+  },
+  "costs": [
+    {
+      "label": "Software",
+      "value": "Free and open source under the MIT licence. Wallpaper photos keep their own Wikimedia Commons licences.",
+      "tone": "free"
+    },
+    {
+      "label": "Claude Code route",
+      "value": "Needs access to Claude Code, which is a paid Anthropic product. The manual scripts need no AI.",
+      "tone": "paid"
+    }
+  ],
+  "troubleshooting": [
+    {
+      "problem": "adb says \"No route to host\" on macOS",
+      "solution": "macOS blocks the adb binary on the local network. Use tools/tv.py, which talks ADB through the adb-shell Python package instead."
+    },
+    {
+      "problem": "Home opens the Google TV setup screen instead of the new launcher",
+      "solution": "With the stock launcher disabled, com.google.android.tungsten.setupwraith takes over Home. The install script disables it; restore.sh re-enables it."
+    },
+    {
+      "problem": "Home opens the launcher behind the current app",
+      "solution": "A stale home task from switching launchers. Force-stop the launcher and com.android.tv.settings, then press Home. The install script does this."
+    },
+    {
+      "problem": "Only the first of several pm disable commands took effect",
+      "solution": "Chained pm commands can silently stop after the first. Run one per shell call, as the scripts do."
+    },
+    {
+      "problem": "A newly installed Play Store app doesn't show up",
+      "solution": "Go back to the launcher; it re-checks for changed packages every time you return to it."
+    }
+  ],
+  "bestFor": [
+    "Debloating Android TV",
+    "Ad-free Google TV home screen",
+    "Claude Code home projects",
+    "ADB over Wi-Fi"
+  ],
+  "heroCommands": [
+    {
+      "comment": "Manual route on macOS, after cloning",
+      "command": "./setup.sh"
+    }
+  ]
+}
