@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** 6 — Cloudflare deploy (config PR open, not deployed). Milestone 5 (admin) not started.
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-14
 
 ## Done (implemented and checked)
 - Milestone 1 (PR #1): docs and memory, schema, homepage, product page, categories, search, about, legal
@@ -74,6 +74,12 @@
   navigation home → repo → category works.
 - 2026-12-09: Added OpenJarvis, open-higgsfield and Recordly (prewritten pages, `write` job on the thread branch;
   VoiceStudio was already live). The `write` job now also calls the Deploy Hook so hand-picked repos go live the same day.
+- 2026-12-14: MCP server for AI agents (decision #48): `POST https://airepohub.dev/mcp`, 6 read-only tools, how-to page
+  `/agents` (footer link, sitemap). Checked: 15 unit tests (both protocol eras, header checks, cache hit by normalized args,
+  rate limit, DB failure → tool error, published-only filters), every tool against the live DB, the real Worker locally
+  (`wrangler dev`: initialize, 202 notification, tools/list, tools/call MISS→HIT, GET 405, browser 302 → /agents) and the
+  official MCP TypeScript SDK client (negotiated 2025-11-25, list + call + error). Not yet checked: real clients (Claude,
+  Cursor) against production, and CPU per call on the free plan (expected ~1–2 ms; no Next.js code runs).
 
 ## Not done / known gaps
 - Share images (`/repo/x/opengraph-image`) beyond the top 100 still render on the Worker and can hit the CPU limit.

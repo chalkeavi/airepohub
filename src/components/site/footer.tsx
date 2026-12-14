@@ -5,6 +5,7 @@ import { LogoMark } from "./logo";
 
 const LEGAL = [
   { href: "/about", label: "About" },
+  { href: "/agents", label: "For AI agents (MCP)" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms" },
