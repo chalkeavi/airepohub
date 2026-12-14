@@ -14,7 +14,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-export const STATIC_PAGES = ["about", "contact", "disclaimer", "privacy", "terms", "index", "categories"];
+export const STATIC_PAGES = ["about", "agents", "contact", "disclaimer", "privacy", "terms", "index", "categories"];
 /** Directories whose prerendered pages (`<slug>.html`) are all exported. */
 export const STATIC_DIRS = ["repo", "categories"];
 
