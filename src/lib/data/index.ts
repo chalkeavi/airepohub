@@ -230,11 +230,19 @@ export const getPrerenderSlugs = cached("getPrerenderSlugs", "hours", async func
  * Every published repo slug. Repo pages are all built at deploy and served as static files
  * (decision #47): rendering one on a Worker costs far more than the free plan's 10 ms CPU.
  */
+/** True only for the production deploy build (Workers Builds on main), or when FULL_PRERENDER=1. */
+export function isFullPrerenderBuild(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.FULL_PRERENDER === "1") return true;
+  if (env.WORKERS_CI !== "1") return false;
+  const branch = env.WORKERS_CI_BRANCH;
+  return !branch || branch === "main";
+}
+
 export async function getAllRepoSlugs(): Promise<string[]> {
-  // Preview builds of PR branches (Workers Builds sets WORKERS_CI_BRANCH) never deploy, so they build only
-  // the top pages: a full build reads ~30k rows-requests from Supabase and counts against its free egress.
-  const branch = process.env.WORKERS_CI_BRANCH;
-  if (branch && branch !== "main") return getPrerenderSlugs();
+  // Only the production deploy builds every page: a full build makes ~18-30k Supabase requests and counts
+  // against its free egress. Workers Builds sets WORKERS_CI=1 and WORKERS_CI_BRANCH; PR preview builds and
+  // local/sandbox builds (lint/test/cf build checks) build only the top pages. FULL_PRERENDER=1 forces all.
+  if (!isFullPrerenderBuild()) return getPrerenderSlugs();
   if (supabaseConfigured()) return fetchAllSlugs();
   return published().map((r) => r.slug);
 }

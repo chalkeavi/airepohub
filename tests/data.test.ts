@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getBeginnerFriendly,
   getAllRepoSlugs,
+  isFullPrerenderBuild,
   getPrerenderSlugs,
   getPublishedCount,
   getRepositoriesByCategory,
@@ -85,15 +86,22 @@ describe("data layer (sample backend)", () => {
     expect(repositories[0].stars).toBeGreaterThanOrEqual(repositories[1].stars);
   });
 
-  it("builds every published repo page, but only the top ones on preview branches", async () => {
+  it("builds every page only on the production deploy build", async () => {
+    const env = (e: Record<string, string>) => e as unknown as NodeJS.ProcessEnv;
+    expect(isFullPrerenderBuild(env({ WORKERS_CI: "1", WORKERS_CI_BRANCH: "main" }))).toBe(true);
+    expect(isFullPrerenderBuild(env({ WORKERS_CI: "1" }))).toBe(true); // CI without branch info: stay safe
+    expect(isFullPrerenderBuild(env({ WORKERS_CI: "1", WORKERS_CI_BRANCH: "some-feature" }))).toBe(false);
+    expect(isFullPrerenderBuild(env({}))).toBe(false); // local / sandbox build
+    expect(isFullPrerenderBuild(env({ FULL_PRERENDER: "1" }))).toBe(true);
+
     const published = sampleRepositories.filter((r) => r.status === "published").length;
-    expect(await getAllRepoSlugs()).toHaveLength(published);
-    process.env.WORKERS_CI_BRANCH = "some-feature";
+    process.env.FULL_PRERENDER = "1";
     try {
-      expect(await getAllRepoSlugs()).toEqual(await getPrerenderSlugs());
+      expect(await getAllRepoSlugs()).toHaveLength(published);
     } finally {
-      delete process.env.WORKERS_CI_BRANCH;
+      delete process.env.FULL_PRERENDER;
     }
+    expect(await getAllRepoSlugs()).toEqual(await getPrerenderSlugs());
   });
 
   it("prerenders only the most-starred pages and limits suggestions", async () => {
