@@ -1,0 +1,203 @@
+{
+  "summary": "Replaces Alexa on old Amazon Echo speakers so they work as local, cloud-free Home Assistant voice satellites.",
+  "type": "Device firmware add-on",
+  "whatItDoes": "echo-dot-assist swaps the Alexa client on supported Amazon Echos for a small daemon called hassmic, so the Echo talks to Home Assistant Assist instead of Amazon. Home Assistant finds it as an ESPHome device, with no YAML and no add-on.",
+  "problem": "Old Echos have good microphones and wake word detection, but they only work with Amazon's cloud. This project keeps that hardware and audio processing while cutting Amazon out completely.",
+  "whoFor": [
+    "Home Assistant users who want local voice control",
+    "Owners of old or unused Amazon Echo speakers",
+    "Tinkerers comfortable with a Linux PC, USB unlocking and some risk"
+  ],
+  "whyChoose": "It keeps Amazon's microphone processing and wake word engine, so the Echo still hears you across the room and over music, while a firewall stops it from ever talking to Amazon.",
+  "requirements": [
+    "A supported Echo model on the exact firmware its device page names",
+    "A Linux PC running on the machine itself (not macOS, a VM or WSL), or Windows with Git Bash for an Echo that is already unlocked",
+    "Home Assistant 2026.8 or later with a working Assist pipeline",
+    "Wi-Fi with a WPA2 password or none that reaches Home Assistant"
+  ],
+  "overview": [
+    "echo-dot-assist turns supported Amazon Echo speakers into Home Assistant voice satellites. The Echo keeps Amazon's microphone processing and wake word engine; only Alexa is removed. In its place runs hassmic, which Home Assistant discovers as an ESPHome device. It can also run as a Wyoming satellite instead, with fewer features.",
+    "Supported models include the Echo Dot 2nd and 3rd gen, Echo 2nd gen, Echo Show 5 and Echo Show 8 (1st and 2nd gen) and Echo Input, with the Echo Dot 4th and 5th gen and Echo 4th gen working through a manual install only. Getting into each Echo relies on R0rt1z2's unlock exploits, which you run by hand following the model's XDA thread.",
+    "The author warns that the code was written by an AI (Claude) together with the author, is unaudited, and was tried on one Echo of each model. The install unlocks the bootloader and writes the system partition, so it can brick the Echo."
+  ],
+  "features": [
+    {
+      "title": "Local voice assistant",
+      "body": "Home Assistant Assist replaces Alexa, using the same wake words or any microWakeWord or openWakeWord model."
+    },
+    {
+      "title": "Nearest Echo answers",
+      "body": "With several Echos, they decide among themselves on your network which one heard you most clearly and should reply."
+    },
+    {
+      "title": "Multiroom music and Bluetooth",
+      "body": "Plays music through Music Assistant, works as a Bluetooth speaker for your phone, and acts as a Bluetooth proxy for Home Assistant."
+    },
+    {
+      "title": "Home Assistant entities",
+      "body": "Buttons, the light ring, do not disturb, equalizer and sensors such as sound and whisper detection show up in Home Assistant."
+    },
+    {
+      "title": "Settings page on the Echo",
+      "body": "Each Echo serves its own settings page for every option, custom light ring designs, copying settings between Echos and the log."
+    },
+    {
+      "title": "Signed, self-testing updates",
+      "body": "Updates install only with a valid signature, and the Echo falls back to the last working version if a new one fails its self test."
+    }
+  ],
+  "strengths": [
+    "Never talks to Amazon: the firewall keeps the Amazon cloud out",
+    "Keeps the Echo's original far-field microphone processing and wake word engine",
+    "One guided setup script for every supported model that can resume where it stopped",
+    "Reversible: there are documented ways to undo it for now, for good or back to stock firmware"
+  ],
+  "limitations": [
+    "Vibecoded and unaudited: the README says it can brick the Echo and comes with no warranty or support",
+    "Only specific Echo models on specific firmware are supported; other models and revisions are not",
+    "The unlock must be done by hand following each model's XDA thread",
+    "Never let the Echo update or set it up with the Alexa app beforehand, since updates close the holes the unlock uses",
+    "Wyoming mode supports fewer features than the default ESPHome mode"
+  ],
+  "useCases": [
+    {
+      "title": "Reuse old Echos",
+      "body": "Give retired Echo Dots a second life as private voice satellites for Home Assistant."
+    },
+    {
+      "title": "Cloud-free smart home voice",
+      "body": "Control your home by voice without any audio or commands going to Amazon."
+    },
+    {
+      "title": "Multiroom audio",
+      "body": "Use several Echos as speakers for Music Assistant across your home."
+    }
+  ],
+  "prerequisites": [
+    "A supported Echo and the USB access its device page describes (a cable, or wires/soldering)",
+    "A Linux PC with adb, fastboot, python3, make, unzip and debugfs (the setup offers to install what is missing)",
+    "Home Assistant 2026.8 or later with an Assist pipeline you have tested in the app",
+    "Optional: Music Assistant"
+  ],
+  "supportedOs": [
+    "Linux",
+    "Windows"
+  ],
+  "install": [
+    {
+      "os": "linux",
+      "label": "Guided setup on Linux",
+      "method": "source",
+      "steps": [
+        {
+          "title": "Get the repository",
+          "body": "Clone the echo-dot-assist repository from GitHub onto a drive on your Linux PC and open a terminal in it."
+        },
+        {
+          "title": "Run the guided setup",
+          "body": "It handles tools, downloads, building (or taking GitHub's build), locking down the Echo and joining Wi-Fi. It stops when you need to act, sends you to the model's XDA thread for the manual unlock, and asks for a typed yes before wiping the Echo.",
+          "code": "scripts/setup.sh"
+        },
+        {
+          "title": "Back up your update key",
+          "body": "Save secrets/update.key, which the setup creates. It signs your updates and opens adb over Wi-Fi without Home Assistant."
+        }
+      ]
+    },
+    {
+      "os": "windows",
+      "label": "Already-unlocked Echo from Windows",
+      "method": "source",
+      "steps": [
+        {
+          "title": "Run the setup in Git Bash",
+          "body": "With Git for Windows, adb (platform-tools) and python3 installed, run the same script in Git Bash. It takes an Echo that is already unlocked and does everything after the unlock. The repository's docs/WINDOWS.md walks through it step by step.",
+          "code": "scripts/setup.sh"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "firstRun": [
+    {
+      "title": "Add the Echo in Home Assistant",
+      "body": "Once the Echo is on your network, Home Assistant discovers it. Add it, pick an Assist pipeline and say \"Alexa\". The Echo names itself after its model and MAC address; rename it in Home Assistant."
+    }
+  ],
+  "tutorial": {
+    "title": "Turn an Echo Dot into a Home Assistant voice satellite",
+    "useCase": "You have a supported Echo Dot that has never been updated and want it to control Home Assistant by voice, without Amazon.",
+    "setup": [
+      "Check that your Echo's model and firmware match its device page",
+      "Keep the Echo off Wi-Fi and do not set it up in the Alexa app",
+      "Confirm your Assist pipeline works in the Home Assistant app"
+    ],
+    "steps": [
+      {
+        "title": "Start the setup",
+        "body": "On your Linux PC, open the repository folder and start the guided setup.",
+        "code": "scripts/setup.sh"
+      },
+      {
+        "title": "Unlock by hand",
+        "body": "When the setup shows the model's XDA thread, follow it to unlock and root the Echo, then let the setup check the Echo and continue."
+      },
+      {
+        "title": "Join Wi-Fi",
+        "body": "Type your Wi-Fi password when asked; the setup locks down the Echo and installs hassmic."
+      },
+      {
+        "title": "Add it in Home Assistant",
+        "body": "Accept the discovered device, choose an Assist pipeline, and say the wake word."
+      }
+    ],
+    "expected": "The Echo's light ring reacts to the wake word and Home Assistant Assist answers your request through the Echo's speaker.",
+    "nextSteps": [
+      "Open the Echo's settings page from \"Visit\" on its device page in Home Assistant",
+      "Pick an online update channel on the settings page",
+      "Add more Echos and let them decide which one answers"
+    ]
+  },
+  "costs": [
+    {
+      "label": "Software",
+      "value": "Free and open source under the MIT licence (third-party parts keep their own licences).",
+      "tone": "free"
+    },
+    {
+      "label": "Hardware",
+      "value": "You need a supported Echo and, for some models, wires and soldering to reach the USB test pads.",
+      "tone": "depends"
+    }
+  ],
+  "troubleshooting": [
+    {
+      "problem": "The wake word and the button do nothing",
+      "solution": "Usually no connection to Home Assistant. Check the log for 'client connected', that Home Assistant reaches the Echo and the Echo reaches Home Assistant, and keep exactly one Wi-Fi profile on the Echo."
+    },
+    {
+      "problem": "No sound from replies or music",
+      "solution": "The Echo must resolve and reach the URL Home Assistant gives it, built from Home Assistant's internal URL or LAN IP. The log says what failed."
+    },
+    {
+      "problem": "\"Invalid encryption key\" in Home Assistant",
+      "solution": "Delete the Echo's stored key over adb as the README describes, reboot the Echo, then delete and re-add the device in Home Assistant."
+    },
+    {
+      "problem": "Checking what the Echo did",
+      "solution": "Read the Log on the settings page's System page, or over adb run: adb shell tail -30 /data/local/hassmic/boot.log"
+    }
+  ],
+  "bestFor": [
+    "Local Home Assistant voice control",
+    "Reusing old Amazon Echos",
+    "Cloud-free voice assistants",
+    "Multiroom audio with Music Assistant"
+  ],
+  "heroCommands": [
+    {
+      "comment": "Guided setup (Linux)",
+      "command": "scripts/setup.sh"
+    }
+  ]
+}
