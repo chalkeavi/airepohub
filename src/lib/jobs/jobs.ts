@@ -5,7 +5,7 @@
 import { rankRepositories, type RankingInput } from "../ranking.ts";
 import { RateLimitError, type GithubApi, type GithubRepo } from "./github.ts";
 import { isoDay, starGrowth, type StatPoint } from "./growth.ts";
-import { discoveryQueries, scoreRelevance } from "./relevance.ts";
+import { discoveryQueries, scoreRelevance, type DiscoveryQuery } from "./relevance.ts";
 import { withoutKeys, type JobStore, type Period, type QueueRow, type RankingRow, type RepoUpdate, type TrackedRepo } from "./store.ts";
 
 export interface JobContext {
@@ -228,7 +228,30 @@ export function runRank(ctx: JobContext): Promise<JobSummary> {
   });
 }
 
-export function runDiscover(ctx: JobContext, maxNew = 50): Promise<JobSummary> {
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Read one discovery query, page by page. Uses plain searchRepos when the client can't page. */
+async function discoverySearch(github: GithubApi, q: DiscoveryQuery, sleep: (ms: number) => Promise<void>): Promise<GithubRepo[]> {
+  if (!github.searchPage) return github.searchRepos(q.q, 50);
+  const out: GithubRepo[] = [];
+  for (let page = 1; page <= q.pages; page++) {
+    let res = null;
+    for (let attempt = 0; attempt < 2 && !res; attempt++) {
+      try {
+        res = await github.searchPage(q.q, page, 100);
+      } catch (e) {
+        if (!(e instanceof RateLimitError) || attempt) throw e;
+        await sleep(65_000); // search allows 30 calls a minute; wait for the window to refill once
+      }
+    }
+    await sleep(2_100);
+    out.push(...res!.items);
+    if (res!.items.length < 100) break;
+  }
+  return out;
+}
+
+export function runDiscover(ctx: JobContext, maxNew = 100, opts: { sleep?: (ms: number) => Promise<void> } = {}): Promise<JobSummary> {
   return runLogged(ctx, "discover", async (details) => {
     const known = await ctx.store.knownGithubIds();
     const since = isoDay(new Date(ctx.now.getTime() - 90 * 86_400_000));
@@ -238,7 +261,7 @@ export function runDiscover(ctx: JobContext, maxNew = 50): Promise<JobSummary> {
     let searched = 0;
     try {
       for (const q of discoveryQueries(since)) {
-        const items = await ctx.github.searchRepos(q, 50);
+        const items = await discoverySearch(ctx.github, q, opts.sleep ?? wait);
         searched++;
         for (const g of items) {
           if (known.repositories.has(g.id)) continue; // already on the site (or a draft)

@@ -3,7 +3,7 @@ import type { GithubApi, GithubRepo } from "@/lib/jobs/github";
 import { GithubClient, RateLimitError } from "@/lib/jobs/github";
 import { starGrowth } from "@/lib/jobs/growth";
 import { buildRankings, runDiscover, runRank, runSnapshot } from "@/lib/jobs/jobs";
-import { scoreRelevance } from "@/lib/jobs/relevance";
+import { discoveryQueries, scoreRelevance } from "@/lib/jobs/relevance";
 import type { JobStore, NewRepoRow, Period, QueueRow, RankingRow, RunResult, TrackedRepo } from "@/lib/jobs/store";
 import { categorize, importEligible, runImport, starBands, uniqueSlug } from "@/lib/jobs/importer";
 import { FileSummarizer, runPublishDrafts, validateSummary } from "@/lib/jobs/summarize";
@@ -197,6 +197,33 @@ describe("discovery job", () => {
     expect(store.queue.size).toBe(2);
     expect(store.queue.get(2)?.last_seen_at).toBe(NOW.toISOString());
     expect(store.updates).toHaveLength(0);
+  });
+});
+
+describe("discovery reach (2026-12-15)", () => {
+  it("reads deeper pages so new repos behind already-known giants are found", async () => {
+    const store = new MemStore();
+    store.repos = Array.from({ length: 100 }, (_, i) => tracked(i + 1)); // page 1 = all known
+    const pages: Record<number, GithubRepo[]> = { 1: Array.from({ length: 100 }, (_, i) => gh(i + 1)), 2: [gh(500)] };
+    const github = { ...fakeGithub({}), async searchPage(_q: string, page: number) { return { total: 101, items: pages[page] ?? [] }; } };
+    const slept: number[] = [];
+    await runDiscover({ store, github, now: NOW }, 100, { sleep: async (ms) => { slept.push(ms); } });
+    expect([...store.queue.keys()]).toEqual([500]);
+    expect(slept.length).toBeGreaterThan(0); // searches are paced
+  });
+  it("includes a topic-free scan and keyword searches, not only topics", () => {
+    const qs = discoveryQueries("2026-09-16").map((q) => q.q);
+    expect(qs.some((q) => !q.includes("topic:") && q.startsWith("created:"))).toBe(true);
+    expect(qs.some((q) => q.includes('"Claude Code" in:name,description'))).toBe(true);
+    expect(qs).toContain("topic:agent-skills created:>=2026-09-16 stars:>=100 archived:false fork:false");
+  });
+  it("counts coding-agent, skills and voice-assistant repos as AI, and still drops excluded kinds", () => {
+    const tvHome = gh(1, { topics: ["adb", "android-tv", "claude-code", "debloat"], description: "Debloat an Android TV. One prompt for Claude Code, or do it by hand.", stargazers_count: 918, pushed_at: "2026-10-18T00:00:00Z" });
+    const echo = gh(2, { topics: ["home-assistant", "voice-assistant"], description: "Turn Amazon Echos into local Home Assistant voice satellites. Keeps the wake word engine.", stargazers_count: 2391 });
+    const studio = gh(3, { topics: [], description: "A studio for image and video generation, one prompt bar.", stargazers_count: 9506, pushed_at: "2026-09-17T00:00:00Z" });
+    for (const g of [tvHome, echo, studio]) expect(scoreRelevance(g, NOW).eligible).toBe(true);
+    expect(scoreRelevance(gh(4, { description: "Collection of leaked system prompts" }), NOW).eligible).toBe(false);
+    expect(scoreRelevance(gh(5, { topics: ["screen-recorder"], description: "Create polished demo videos without editing skills" }), NOW).eligible).toBe(false);
   });
 });
 
