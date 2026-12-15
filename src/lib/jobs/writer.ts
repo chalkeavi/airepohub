@@ -14,6 +14,7 @@ import { categorize, fromQueuePayload, IMPORT_TOPICS, importEligible, starBands,
 import type { JobContext, JobSummary } from "./jobs.ts";
 import { runLogged, toRepoUpdate } from "./jobs.ts";
 import type { LlmClient } from "./llm.ts";
+import { editoriallyExcluded } from "./relevance.ts";
 import { validateSummary, type SummaryInput } from "./summarize.ts";
 
 export const WRITER_SYSTEM = `You write product pages for AIRepoHub, a directory that explains open-source AI tools to beginners.
@@ -57,12 +58,8 @@ Reply with ONE JSON object and nothing else (no markdown fences), with these fie
 
 Field notes: 3 to 6 features; 2 to 4 useCases; limitations, environment and troubleshooting only from what the README states (else []); supportedOs only what the README supports (Windows, macOS, Linux, Web, Android, iOS, Docker); 0 to 2 heroCommands; install "os" is exactly one of all, windows, macos, linux.`;
 
-/** Editorial exclusions (decisions #34, #37), checked on name/description/topics before any model call. */
-export const EXCLUDED = /\b(leak(s|ed)?|jailbreak\w*|deep-?fakes?|face-?swap\w*|free[- ](gpt|chatgpt|claude|api)|gpt4free|reverse[- ]engineered api|nsfw)\b|prompts?_leaks/i;
-
-export function editoriallyExcluded(g: GithubRepo): boolean {
-  return EXCLUDED.test([g.full_name, g.description ?? "", ...(g.topics ?? [])].join(" "));
-}
+// Editorial exclusions (decisions #34, #37) live with discovery relevance; checked before any model call.
+export { EXCLUDED, editoriallyExcluded } from "./relevance.ts";
 
 const ICONS = ["layers", "scan-search", "puzzle", "file-code", "git-compare", "shield"];
 const OS_TARGETS: OsTarget[] = ["all", "windows", "macos", "linux"];
