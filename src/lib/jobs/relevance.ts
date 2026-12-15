@@ -17,7 +17,7 @@ const AI_WORDS =
   /\b(llms?|ai|gpt|agents?|rag|diffusion|transformer|language models?|machine learning|deep learning|neural|chatbot|embedding|inference|copilot|generative|claude|codex|gemini|openai|anthropic|ollama|mcp|agentic|llama|multimodal|speech[- ]to[- ]text|text[- ]to[- ]speech|voice assistant|wake word|whisper|image generation|video generation)\b/i;
 
 /** Editorial exclusions (decisions #34, #37), checked on name/description/topics. */
-export const EXCLUDED = /\b(leak(s|ed)?|jailbreak\w*|deep-?fakes?|face-?swap\w*|free[- ](gpt|chatgpt|claude|api)|gpt4free|reverse[- ]engineered api|nsfw)\b|prompts?_leaks/i;
+export const EXCLUDED = /\b(leak(s|ed)?|jailbreak\w*|deep-?fakes?|face-?swap\w*|free[- ](gpt|chatgpt|claude|api)|gpt4free|reverse[- ]engineered api|nsfw|\w+2api)\b|prompts?_leaks/i;
 
 export function editoriallyExcluded(g: GithubRepo): boolean {
   return EXCLUDED.test([g.full_name, g.description ?? "", ...(g.topics ?? [])].join(" "));

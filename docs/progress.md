@@ -1,7 +1,7 @@
 # Progress
 
 **Current milestone:** 6 — Cloudflare deploy (config PR open, not deployed). Milestone 5 (admin) not started.
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 ## Done (implemented and checked)
 - Milestone 1 (PR #1): docs and memory, schema, homepage, product page, categories, search, about, legal
@@ -81,7 +81,13 @@
   official MCP TypeScript SDK client (negotiated 2025-11-25, list + call + error). Not yet checked: real clients (Claude,
   Cursor) against production, and CPU per call on the free plan (expected ~1–2 ms; no Next.js code runs).
 
+- 2026-12-15 discovery rework (decision #49): the daily discover job read only the top 50 most-starred results
+  of 10 topic searches, almost all already on the site, so it queued ~1 repo/day and never saw repos without
+  GitHub topics. Now 34 searches with deeper pages, a topic-free scan of new popular repos and description
+  keywords; queue cap 100/day. Dry run in Actions (2026-12-15): 100 new repos queued from ~640 eligible.
 ## Not done / known gaps
+- Discovered repos only go live when the writer runs (`pnpm writer` on the owner's computer, needs an LLM);
+  the daily Actions job fills `discovery_queue` but publishes nothing by itself.
 - Share images (`/repo/x/opengraph-image`) beyond the top 100 still render on the Worker and can hit the CPU limit.
 - Repo pages are ~200 KB of HTML each (embedded search list etc.); worth trimming.
 - R2 keeps each deploy's cache under its build id (~21 MB/deploy now); add an R2 lifecycle rule to expire old objects.
