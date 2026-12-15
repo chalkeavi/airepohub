@@ -128,6 +128,11 @@ if (!plan[job]) {
   process.exit(1);
 }
 
+if (flags.includes("--experiment")) {
+  const { runExperiment } = await import("./discovery-experiment.ts");
+  await runExperiment(ctx.github, ctx.store, ctx.now, ctx.log);
+  process.exit(0);
+}
 const results: JobSummary[] = [];
 for (const step of plan[job]) results.push(await step());
 const out = text("candidates-out");
