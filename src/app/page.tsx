@@ -59,7 +59,7 @@ export default async function HomePage() {
         ]}
       />
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-border">
+      <section className="relative overflow-x-clip border-b border-border">
         <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden />
         <div className="container-page relative grid gap-12 pb-16 pt-12 sm:pb-20 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-end lg:gap-16">
           <div className="min-w-0">
