@@ -88,6 +88,8 @@
 - 2026-12-15 builds (decision #50): only the production deploy (Workers Builds on main) prerenders every repo
   page. PR previews and local/sandbox builds prerender the top 100, saving ~18–20k Supabase requests per test
   build. `FULL_PRERENDER=1 pnpm build` forces a full local build.
+- 2026-12-16 homepage search fix: the hero section clipped the suggestion list at its bottom border, so only
+  ~3 of 6 suggestions showed. Hero now clips only sideways (`overflow-x-clip`); checked at 1440px, 390px, 320px.
 
 ## Not done / known gaps
 - Discovered repos only go live when the writer runs (`pnpm writer` on the owner's computer, needs an LLM);
