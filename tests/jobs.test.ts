@@ -88,6 +88,7 @@ function fakeGithub(byId: Record<number, GithubRepo | null>, search: GithubRepo[
     calls: 0,
     async getRepoById(id) { if (++this.calls > limitAfter) throw new RateLimitError("limit"); return byId[id] ?? null; },
     async searchRepos() { this.calls++; return search; },
+    async getRepoByName() { return null; },
   };
 }
 

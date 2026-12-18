@@ -253,12 +253,18 @@ export async function fetchLatestStatsCheck(): Promise<string | null> {
   return (check(res, "stats as of") as { stats_checked_at: string } | null)?.stats_checked_at ?? null;
 }
 
-/** Latest snapshot of a period's board for a category (null = global), top `limit`. */
+/** Latest snapshot of a period's board for a category (null = global), top `limit`.
+ *  "today" and "rising" are computed on-the-fly from repository_stats and the repositories table. */
 export async function fetchRanking(
-  period: "weekly" | "monthly" | "all_time",
+  period: "weekly" | "monthly" | "all_time" | "today" | "rising",
   categorySlug: string | null,
   limit: number,
 ): Promise<{ calculatedAt: string | null; signalsUsed: string[]; rows: { slug: string; rank: number; score: number; starGrowth: number | null; previousRank: number | null }[] }> {
+  // For "today" (24h delta) and "rising" (new repos growing fastest), compute directly
+  // from the repositories table + repository_stats. These are lightweight and avoid adding
+  // complexity to the daily rank job.
+  if (period === "today" || period === "rising") return fetchComputedRanking(period, categorySlug, limit);
+
   let categoryId: string | null = null;
   if (categorySlug) {
     const cat = check(await db().from("categories").select("id").eq("slug", categorySlug).maybeSingle(), "category") as { id: string } | null;
@@ -304,6 +310,93 @@ export async function fetchRanking(
         previousRank: r.previous_rank,
       })),
   };
+}
+
+/** Compute "today" (24h star delta) or "rising" (recently published, stars/day) on the fly. */
+async function fetchComputedRanking(
+  period: "today" | "rising",
+  categorySlug: string | null,
+  limit: number,
+): Promise<{ calculatedAt: string | null; signalsUsed: string[]; rows: { slug: string; rank: number; score: number; starGrowth: number | null; previousRank: number | null }[] }> {
+  const now = new Date();
+
+  if (period === "today") {
+    // 24h star delta from repository_stats.
+    const yesterday = new Date(now.getTime() - 26 * 3_600_000).toISOString().slice(0, 10);
+    const today = isoDay(now);
+    const todayStats = await fetchStatsForDay(today, limit * 3);
+    const yesterdayStats = await fetchStatsForDay(yesterday, limit * 3);
+    // Resolve IDs to slugs: fetch all repo id/slug pairs and build a map
+    const allIds = [...todayStats.keys()];
+    const allRepoSlugs = await allLight<{ id: string; slug: string }>("id, slug");
+    const idToSlug = new Map(allRepoSlugs.map((r) => [r.id, r.slug]));
+    const candidates: { slug: string; growth: number; stars: number }[] = [];
+    for (const [repoId, todayStars] of todayStats) {
+      const slug = idToSlug.get(repoId);
+      if (!slug) continue;
+      const yStars = yesterdayStats.get(repoId) ?? 0;
+      const growth = todayStars - yStars;
+      if (growth <= 0) continue;
+      candidates.push({ slug, growth, stars: todayStars });
+    }
+    candidates.sort((a, b) => b.growth - a.growth || b.stars - a.stars);
+    const top = candidates.slice(0, limit);
+    return {
+      calculatedAt: now.toISOString(),
+      signalsUsed: ["star_growth"],
+      rows: top.map((c, i) => ({ slug: c.slug, rank: i + 1, score: c.growth / Math.max(1, c.stars), starGrowth: c.growth, previousRank: null })),
+    };
+  }
+
+  // "rising": repos published in the last 60 days, ranked by stars/day.
+  // Min 2 days old, 25 stars.
+  const RISE_MIN_DAYS = 2;
+  const RISE_MAX_DAYS = 60;
+  const RISE_MIN_STARS = 25;
+  const minPubDate = new Date(now.getTime() - RISE_MAX_DAYS * 86_400_000).toISOString();
+  const repos = check(
+    await db()
+      .from("repositories")
+      .select("id, slug, stars, published_at, created_at_github")
+      .eq("status", "published")
+      .gte("stars", RISE_MIN_STARS)
+      .order("stars", { ascending: false })
+      .limit(limit * 5),
+    "rising repos",
+  ) as { id: string; slug: string; stars: number; published_at: string | null; created_at_github: string | null }[];
+  const candidates: { slug: string; starsPerDay: number; stars: number }[] = [];
+  for (const r of repos) {
+    const pubAt = new Date(r.published_at ?? r.created_at_github ?? 0);
+    const ageDays = Math.max(RISE_MIN_DAYS, (now.getTime() - pubAt.getTime()) / 86_400_000);
+    if (ageDays < RISE_MIN_DAYS) continue;
+    if (ageDays > RISE_MAX_DAYS) continue;
+    const starsPerDay = r.stars / ageDays;
+    if (starsPerDay < 1) continue;
+    candidates.push({ slug: r.slug, starsPerDay, stars: r.stars });
+  }
+  candidates.sort((a, b) => b.starsPerDay - a.starsPerDay || b.stars - a.stars);
+  const top = candidates.slice(0, limit);
+  return {
+    calculatedAt: now.toISOString(),
+    signalsUsed: ["stars_per_day"],
+    rows: top.map((c, i) => ({ slug: c.slug, rank: i + 1, score: c.starsPerDay, starGrowth: Math.round(c.starsPerDay), previousRank: null })),
+  };
+}
+
+async function fetchStatsForDay(day: string, limit: number): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const res = await db()
+    .from("repository_stats")
+    .select("repository_id, stars")
+    .eq("recorded_on", day)
+    .order("stars", { ascending: false })
+    .limit(limit);
+  for (const r of (check(res, "stats") as { repository_id: string; stars: number }[])) out.set(r.repository_id, r.stars);
+  return out;
+}
+
+function isoDay(d: Date): string {
+  return d.toISOString().slice(0, 10);
 }
 
 type Json = Record<string, unknown>;
