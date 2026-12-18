@@ -31,8 +31,10 @@ export interface LeaderboardData {
 }
 
 const PERIODS: { id: RankingPeriod; label: string }[] = [
+  { id: "today", label: "Today" },
   { id: "weekly", label: "This week" },
   { id: "monthly", label: "This month" },
+  { id: "rising", label: "New & Rising" },
   { id: "all_time", label: "All time" },
 ];
 

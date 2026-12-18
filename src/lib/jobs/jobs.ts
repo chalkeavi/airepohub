@@ -6,7 +6,9 @@ import { rankRepositories, type RankingInput } from "../ranking.ts";
 import { RateLimitError, type GithubApi, type GithubRepo } from "./github.ts";
 import { isoDay, starGrowth, type StatPoint } from "./growth.ts";
 import { discoveryQueries, scoreRelevance, type DiscoveryQuery } from "./relevance.ts";
-import { withoutKeys, type JobStore, type Period, type QueueRow, type RankingRow, type RepoUpdate, type TrackedRepo } from "./store.ts";
+import { filterGithubStories, hnStories } from "./hacker-news.ts";
+import { withoutKeys } from "./store.ts";
+import type { JobStore, Period, QueueRow, RankingRow, RepoUpdate, TrackedRepo } from "./store.ts";
 
 export interface JobContext {
   store: JobStore;
@@ -251,7 +253,7 @@ async function discoverySearch(github: GithubApi, q: DiscoveryQuery, sleep: (ms:
   return out;
 }
 
-export function runDiscover(ctx: JobContext, maxNew = 100, opts: { sleep?: (ms: number) => Promise<void> } = {}): Promise<JobSummary> {
+export function runDiscover(ctx: JobContext, maxNew = 100, opts: { includeHN?: boolean; sleep?: (ms: number) => Promise<void> } = {}): Promise<JobSummary> {
   return runLogged(ctx, "discover", async (details) => {
     const known = await ctx.store.knownGithubIds();
     const since = isoDay(new Date(ctx.now.getTime() - 90 * 86_400_000));
@@ -259,12 +261,15 @@ export function runDiscover(ctx: JobContext, maxNew = 100, opts: { sleep?: (ms: 
     const fresh = new Map<number, QueueRow>();
     let skipped = 0;
     let searched = 0;
+    let hnStoriesFound = 0;
+    const sleep_ = opts.sleep ?? wait;
     try {
+      // 1. GitHub discovery (existing)
       for (const q of discoveryQueries(since)) {
-        const items = await discoverySearch(ctx.github, q, opts.sleep ?? wait);
+        const items = await discoverySearch(ctx.github, q, sleep_);
         searched++;
         for (const g of items) {
-          if (known.repositories.has(g.id)) continue; // already on the site (or a draft)
+          if (known.repositories.has(g.id)) continue;
           if (known.queue.has(g.id)) {
             seenInQueue.add(g.id);
             continue;
@@ -283,7 +288,49 @@ export function runDiscover(ctx: JobContext, maxNew = 100, opts: { sleep?: (ms: 
             relevance_score: rel.score,
             relevance_reasons: rel.reasons,
             run_id: null,
-          });
+            source_type: "github",
+          } as QueueRow & { source_type: string });
+        }
+      }
+
+      // 2. Hacker News discovery (Phase 1 §4.1): scan top/new/show for GitHub repo links.
+      // Only runs when the caller opts in (not in the daily default) to avoid unnecessary API calls.
+      if (opts.includeHN && ctx.github.getRepoByName) {
+        const hnLists: Array<"top" | "new" | "show"> = ["top", "new", "show"];
+        for (const list of hnLists) {
+          const stories = await hnStories(list, 30);
+          searched++;
+          const candidates = filterGithubStories(stories, ctx.now);
+          hnStoriesFound += candidates.length;
+          for (const c of candidates) {
+            // Resolve the real GitHub ID so the writer can import it.
+            try {
+              const g = await ctx.github.getRepoByName(`${c.owner}/${c.name}`);
+              if (!g || known.repositories.has(g.id) || known.queue.has(g.id)) continue;
+              const rel = scoreRelevance(g, ctx.now);
+              if (!rel.eligible) {
+                skipped++;
+                continue;
+              }
+              fresh.set(g.id, {
+                github_id: g.id,
+                full_name: g.full_name,
+                github_url: g.html_url,
+                payload: { ...toRepoUpdate(g, ctx.now.toISOString()), github_id: g.id, created_at_github: g.created_at },
+                relevance_score: rel.score,
+                relevance_reasons: [`HN: ${c.storyTitle} (${c.hnScore} pts)`],
+                run_id: null,
+                source_type: "hn",
+                hn_points: c.hnScore,
+                hn_story_url: `https://news.ycombinator.com/item?id=${c.storyId}`,
+                hn_comment_count: c.hnComments,
+                hn_story_title: c.storyTitle,
+              } as QueueRow);
+            } catch {
+              // Individual HN resolution failures are non-fatal (rate limit, private repo, etc.)
+              skipped++;
+            }
+          }
         }
       }
     } finally {
@@ -299,6 +346,7 @@ export function runDiscover(ctx: JobContext, maxNew = 100, opts: { sleep?: (ms: 
         queued: toInsert.map((r) => `${r.full_name} (${r.relevance_score})`),
         already_queued: seenInQueue.size,
         not_relevant: skipped,
+        hn_stories_found: hnStoriesFound,
       });
     }
     return { processed: Number(details.processed), failed: 0 };

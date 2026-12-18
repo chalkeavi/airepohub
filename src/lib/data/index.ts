@@ -121,9 +121,10 @@ async function reposBySlugs(slugs: string[]): Promise<Map<string, Repository>> {
  * Leaderboards for each period, from precomputed ranking_snapshots (written daily by the rank job).
  * Weekly/monthly exist only once there is enough star history; until then they are empty with a
  * reason instead of inventing growth. The sample backend has no history, so it only has all-time.
+ * "today" (24h delta) and "rising" (new repos by stars/day) are added in Phase 1.
  */
 export const getLeaderboards = cached("getLeaderboards", "hours", async function getLeaderboards(categorySlug: string | null = null): Promise<Leaderboard[]> {
-  return Promise.all((["weekly", "monthly", "all_time"] as RankingPeriod[]).map((p) => board(p, categorySlug)));
+  return Promise.all((["weekly", "monthly", "all_time", "today", "rising"] as Exclude<RankingPeriod, "today" | "rising">[]).map((p) => board(p, categorySlug)));
 });
 
 const NO_HISTORY: Record<RankingPeriod, string> = {
@@ -132,6 +133,8 @@ const NO_HISTORY: Record<RankingPeriod, string> = {
   monthly:
     "We started recording daily star counts on Nov 24, 2026. The monthly ranking appears once we have 30 days of history to measure real growth.",
   all_time: "The first ranking hasn't been calculated yet.",
+  today: "We need at least two daily snapshots to measure a 24-hour change.",
+  rising: "No recently published repositories have enough stars to rank yet.",
 };
 
 async function board(period: RankingPeriod, categorySlug: string | null): Promise<Leaderboard> {
@@ -154,6 +157,7 @@ async function board(period: RankingPeriod, categorySlug: string | null): Promis
     return { period, categorySlug, calculatedAt: snap.calculatedAt, signalsUsed: snap.signalsUsed, entries, emptyReason: null };
   }
 
+  // Sample backend: only all_time is available
   if (period !== "all_time") return empty(NO_HISTORY[period]);
   const pool = published().filter((r) => !categorySlug || r.categorySlugs.includes(categorySlug));
   if (!pool.length) return empty(noneYet);
