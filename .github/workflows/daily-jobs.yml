@@ -27,7 +27,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Snapshot time grows with the catalog (~25 min on 2026-12-23); 30 min cut discover off.
+    timeout-minutes: 50
     env:
       SUPABASE_URL: https://ugykphnasjjtmzeygwoq.supabase.co
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
