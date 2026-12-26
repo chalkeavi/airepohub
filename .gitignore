@@ -51,3 +51,4 @@ next-env.d.ts
 
 # local writer dry-run output
 .writer-preview/
+screenshots/

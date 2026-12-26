@@ -5,7 +5,7 @@ export type Difficulty = "beginner" | "intermediate" | "advanced";
 export type RepoKind = "app" | "cli" | "library" | "framework" | "platform" | "model" | "extension";
 export type OsTarget = "all" | "windows" | "macos" | "linux";
 export type VerificationStatus = "verified" | "official_docs" | "awaiting_verification";
-export type RankingPeriod = "weekly" | "monthly" | "all_time";
+export type RankingPeriod = "weekly" | "monthly" | "all_time" | "today" | "rising";
 export type ActivityStatus = "active" | "slowing" | "inactive" | "archived";
 
 export interface Category {
